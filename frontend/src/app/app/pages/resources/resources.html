@@ -1,0 +1,93 @@
+<main class="subpage resources-page">
+  <section class="subpage-hero">
+    <div class="page-hero-art" aria-hidden="true"></div>
+    <div class="container mx-auto px-4 subpage-hero-inner">
+      <span class="page-eyebrow"><i class="fas fa-sparkles"></i> LEARN AT YOUR PACE</span>
+      <h1>Educational<br><em>Resources</em></h1>
+      <p>Access our library of financial guides, articles, and tools to support your wealth-building journey.</p>
+      <div class="page-hero-tags"><span>Guides</span><span>Courses</span><span>Tools</span><span>Insights</span></div>
+    </div>
+  </section>
+  <section class="subpage-content">
+    <div class="container mx-auto px-4">
+      <div class="subpage-section-heading"><span class="section-eyebrow">YOUR LEARNING TOOLKIT</span><h2>Resources for every<br><em>stage of your journey.</em></h2></div>
+      <div class="resource-grid">
+        <article class="subpage-card resource-card"><span class="subpage-icon"><i class="fas fa-book-open"></i></span><span class="section-eyebrow">READ &amp; PRACTICE</span><h3>Financial Guides</h3><p>Comprehensive guides covering personal finance, investing, and wealth building strategies.</p><ul><li><i class="fas fa-file-pdf"></i>Beginner's Guide to Investing</li><li><i class="fas fa-file-pdf"></i>Personal Budgeting Workbook</li><li><i class="fas fa-file-pdf"></i>Debt Management Strategies</li></ul><button class="subpage-action">Download All Guides <i class="fas fa-arrow-down"></i></button></article>
+        <article class="subpage-card resource-card"><span class="subpage-icon"><i class="fas fa-circle-play"></i></span><span class="section-eyebrow">WATCH &amp; LEARN</span><h3>Video Courses</h3><p>Step-by-step video courses on financial topics from basic budgeting to advanced investing.</p><ul><li><i class="fas fa-play-circle"></i>Money Mindset Mastery</li><li><i class="fas fa-play-circle"></i>Investment Fundamentals</li><li><i class="fas fa-play-circle"></i>Entrepreneurship 101</li></ul><button class="subpage-action">Access Courses <i class="fas fa-arrow-right"></i></button></article>
+        <article class="subpage-card resource-card"><span class="subpage-icon"><i class="fas fa-calculator"></i></span><span class="section-eyebrow">PLAN &amp; TRACK</span><h3>Financial Tools</h3><p>Interactive calculators and worksheets to help you plan and track your financial progress.</p><ul><li><i class="fas fa-calculator"></i>Retirement Calculator</li><li><i class="fas fa-calculator"></i>Investment Return Calculator</li><li><i class="fas fa-calculator"></i>Debt Payoff Planner</li></ul><button class="subpage-action">Use Tools <i class="fas fa-arrow-right"></i></button></article>
+      </div>
+    </div>
+  </section>
+  <section id="articles" class="articles-section">
+    <div class="container mx-auto px-4">
+      <div class="subpage-section-heading"><span class="section-eyebrow">FRESH PERSPECTIVES</span><h2>Latest Articles</h2></div>
+      @if (blogPosts.length) {
+        <div class="article-grid published-articles">
+          @for (post of blogPosts; track post.id) {
+            <article class="article-card"><div class="article-art"><i class="fas fa-chart-line"></i><span>{{post.publishedAt.slice(0, 10)}}</span></div><div class="article-copy"><span class="section-eyebrow">{{post.track}}</span><h3>{{post.title}}</h3><p>{{post.summary}}</p><button class="article-read" (click)="selectedArticle=post">Read full article <i class="fas fa-arrow-right"></i></button></div></article>
+          }
+        </div>
+      }
+      <div class="article-grid">
+        <article class="article-card"><div class="article-art"><i class="fas fa-chart-line"></i><span>01</span></div><div class="article-copy"><span class="section-eyebrow">INVESTING</span><h3>5 Investment Mistakes Beginners Make</h3><p>Avoid common pitfalls when starting your investment journey.</p><a href="#articles">Read More <i class="fas fa-arrow-right"></i></a></div></article>
+        <article class="article-card"><div class="article-art"><i class="fas fa-brain"></i><span>02</span></div><div class="article-copy"><span class="section-eyebrow">MINDSET</span><h3>Developing a Wealth Mindset</h3><p>Shift your thinking about money and attract abundance.</p><a href="#articles">Read More <i class="fas fa-arrow-right"></i></a></div></article>
+        <article class="article-card"><div class="article-art"><i class="fas fa-rocket"></i><span>03</span></div><div class="article-copy"><span class="section-eyebrow">ENTREPRENEURSHIP</span><h3>Funding Your Business Idea</h3><p>Explore financing options for turning ideas into reality.</p><a href="#articles">Read More <i class="fas fa-arrow-right"></i></a></div></article>
+      </div>
+      <div class="section-link"><a href="#articles">View All Articles <i class="fas fa-arrow-right"></i></a></div>
+    </div>
+  </section>
+  <section class="premium-materials-section">
+    <div class="container mx-auto px-4">
+      <div class="subpage-section-heading"><span class="section-eyebrow">IN-DEPTH LEARNING</span><h2>Premium Financial Materials</h2><p>Practical downloadable guides, available securely after payment.</p></div>
+      @if (catalogError) { <p class="catalog-notice">{{catalogError}}</p> }
+      @if (materials.length) {
+        <div class="premium-material-grid">
+          @for (material of materials; track material.id) {
+            <article class="subpage-card premium-material-card"><span class="subpage-icon"><i class="fas fa-file-pdf"></i></span><span class="section-eyebrow">{{material.track}}</span><h3>{{material.title}}</h3><p>{{material.description}}</p><div class="premium-material-footer"><strong>{{material.priceKes | currency:'KES':'symbol':'1.0-0'}}</strong><button class="subpage-primary" (click)="openPurchase(material)">Get PDF <i class="fas fa-arrow-right"></i></button></div></article>
+          }
+        </div>
+      } @else if (!catalogError) {
+        <p class="catalog-empty">New downloadable materials will appear here soon.</p>
+      }
+    </div>
+  </section>
+  <section class="newsletter-section">
+    <div class="container mx-auto px-4"><div class="newsletter-panel"><div><span class="section-eyebrow">A LITTLE CLARITY, REGULARLY</span><h2>Stay Updated</h2><p>Subscribe to our newsletter for weekly financial insights and tips.</p></div><form (ngSubmit)="subscribe()"><input [(ngModel)]="email" name="email" type="email" required placeholder="Your email address"><button type="submit" class="subpage-primary">Subscribe <i class="fas fa-arrow-right"></i></button></form></div></div>
+  </section>
+</main>
+
+@if (selectedArticle) {
+  <div class="content-modal-backdrop" (click)="selectedArticle=null">
+    <article class="content-modal article-modal" (click)="$event.stopPropagation()">
+      <button class="content-modal-close" aria-label="Close article" (click)="selectedArticle=null"><i class="fas fa-times"></i></button>
+      <span class="section-eyebrow">{{selectedArticle.track}} · {{selectedArticle.publishedAt.slice(0, 10)}}</span>
+      <h2>{{selectedArticle.title}}</h2><p class="article-summary">{{selectedArticle.summary}}</p>
+      <div class="article-body">{{selectedArticle.body}}</div>
+    </article>
+  </div>
+}
+
+@if (selectedMaterial) {
+  <div class="content-modal-backdrop" (click)="closePurchase()">
+    <section class="content-modal checkout-modal" (click)="$event.stopPropagation()">
+      <button class="content-modal-close" aria-label="Close checkout" (click)="closePurchase()"><i class="fas fa-times"></i></button>
+      <span class="subpage-icon"><i class="fas fa-file-pdf"></i></span>
+      <span class="section-eyebrow">{{selectedMaterial.track}}</span>
+      <h2>{{selectedMaterial.title}}</h2><p>{{selectedMaterial.description}}</p>
+      <div class="checkout-price"><span>One-time payment</span><strong>{{selectedMaterial.priceKes | currency:'KES':'symbol':'1.0-0'}}</strong></div>
+      @if (!downloadToken) {
+        <form (ngSubmit)="startPurchase()" class="checkout-form">
+          <label>Email address<input [(ngModel)]="purchase.email" name="purchaseEmail" type="email" required placeholder="you@example.com"></label>
+          <label>M-Pesa phone number<input [(ngModel)]="purchase.phone" name="purchasePhone" type="tel" required placeholder="07XX XXX XXX"></label>
+          <button type="submit" class="subpage-primary" [disabled]="!!purchaseId">Pay with M-Pesa <i class="fas fa-arrow-right"></i></button>
+        </form>
+        @if (purchaseMessage) { <p class="checkout-status">{{purchaseMessage}}</p> }
+        @if (purchaseId) { <button class="payment-check" (click)="checkPaymentStatus()">Check payment status</button> }
+        <p class="checkout-security"><i class="fas fa-lock"></i> Secure M-Pesa payment. Your PDF is released after payment is confirmed.</p>
+      } @else {
+        <p class="checkout-status paid"><i class="fas fa-circle-check"></i> {{purchaseMessage}}</p>
+        <div class="paid-actions"><a class="subpage-primary" [href]="materialUrl('inline')" target="_blank" rel="noopener">View PDF <i class="fas fa-eye"></i></a><a class="subpage-primary" [href]="materialUrl('attachment')" target="_blank" rel="noopener">Download PDF <i class="fas fa-download"></i></a></div>
+      }
+    </section>
+  </div>
+}

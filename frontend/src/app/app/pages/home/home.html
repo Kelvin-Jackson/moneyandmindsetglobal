@@ -1,0 +1,95 @@
+<div class="landing-page">
+  <section class="hero-section">
+    <img class="hero-banknote" src="/images/decorative-100-banknote.svg" alt="" aria-hidden="true">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container mx-auto px-4 hero-layout">
+      <div class="hero-copy reveal">
+        <div class="hero-kicker"><span></span> Your future, financially free</div>
+        <h1>Financial Freedom<br><em>Through Strategic Mindset</em></h1>
+        <p>We help entrepreneurs and professionals build wealth through innovative financial strategies and mindset transformation.</p>
+        <div class="hero-actions">
+          <a routerLink="/services" class="hero-primary press">Get Started <i class="fas fa-arrow-right"></i></a>
+          <a routerLink="/about" class="hero-secondary"><span class="play-icon"><i class="fas fa-play"></i></span> Learn More</a>
+        </div>
+        <div class="hero-proof"><div class="proof-avatars"><span>IN</span><span>IC</span><span>KM</span></div><span><b>500+</b> people building wealth with confidence</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Illustration of the Money and Mindset financial dashboard">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="phone-mockup floaty">
+          <div class="phone-island"></div>
+          <div class="phone-screen">
+            <div class="phone-top"><span class="phone-brand"><i class="fas fa-chart-line"></i> M&amp;M</span><i class="far fa-bell"></i></div>
+            <div class="phone-label">TOTAL PORTFOLIO <span class="live-dot"></span></div>
+            <div class="phone-balance">$284,620<span class="phone-currency">.80</span></div>
+            <div class="phone-change"><i class="fas fa-arrow-trend-up"></i> 12.8% <span>this year</span></div>
+            <svg class="phone-chart" viewBox="0 0 310 136" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#75efb3" stop-opacity=".28"/><stop offset="1" stop-color="#75efb3" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 112 C22 101 29 107 45 83 S72 92 88 71 S119 79 137 59 S164 68 180 43 S210 60 224 34 S253 54 270 26 S295 33 310 12 L310 136 L0 136Z" fill="url(#chartFill)"/>
+              <path d="M0 112 C22 101 29 107 45 83 S72 92 88 71 S119 79 137 59 S164 68 180 43 S210 60 224 34 S253 54 270 26 S295 33 310 12" fill="none" stroke="#75efb3" stroke-width="3" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <div class="chart-labels"><span>JAN</span><span>MAR</span><span>JUN</span><span>SEP</span><span>DEC</span></div>
+            <div class="phone-divider"></div>
+            <div class="phone-assets-title">Your assets <span>View all <i class="fas fa-arrow-right"></i></span></div>
+            <div class="phone-asset"><span class="asset-icon"><i class="fas fa-chart-pie"></i></span><span>Investment fund<small>Long-term growth</small></span><b>$96,480</b></div>
+            <div class="phone-asset"><span class="asset-icon mint"><i class="fas fa-building-columns"></i></span><span>Business savings<small>Available balance</small></span><b>$42,250</b></div>
+          </div>
+        </div>
+        <div class="floating-stat stat-return glass"><span class="stat-icon"><i class="fas fa-arrow-trend-up"></i></span><span><small>Portfolio growth</small><b>+12.8%</b></span><i class="fas fa-chart-line stat-mini-chart"></i></div>
+        <div class="floating-stat stat-note glass"><span class="note-icon"><i class="fas fa-sack-dollar"></i></span><span><small>Mindset tip</small><b>Small steps. Big wealth.</b></span></div>
+        <div class="visual-spark spark-a">✳</div><div class="visual-spark spark-b">✦</div>
+      </div>
+    </div>
+    <a href="#services" class="hero-scroll"><span></span> SCROLL TO EXPLORE</a>
+  </section>
+
+  <section id="assessment" class="assessment-section">
+    <div class="container mx-auto px-4 assessment-wrap">
+      <div class="assessment-intro"><span class="section-eyebrow">A GOOD FIRST STEP</span><h2>Start with a clearer<br>picture of your money.</h2><p>Tell us what you’re working toward. We’ll help you find a practical path forward.</p></div>
+      <div class="assessment-card">
+        <div class="assessment-card-head"><span class="assessment-icon"><i class="fas fa-sparkles"></i></span><div><h3>Free Financial Assessment</h3><p>It only takes a minute to get started.</p></div></div>
+        <form (ngSubmit)="submitAssessment()" class="assessment-form">
+          <label>Full name<input [(ngModel)]="assessment.fullName" name="fullName" required placeholder="Enter your full name"></label>
+          <label>Email address<input [(ngModel)]="assessment.email" name="email" type="email" required placeholder="Enter your email"></label>
+          <label>Current Financial Goals<select [(ngModel)]="assessment.goal" name="goal" required><option value="" disabled>Select your financial goals</option><option value="wealth-building">Wealth Building</option><option value="investment-strategy">Investment Strategy</option><option value="business-growth">Business Growth</option><option value="retirement-planning">Retirement Planning</option><option value="debt-management">Debt Management</option><option value="financial-education">Financial Education</option></select></label>
+          <button type="submit" class="assessment-submit press">Submit Assessment <i class="fas fa-arrow-right"></i></button>
+        </form>
+        <p class="assessment-privacy"><i class="fas fa-lock"></i> Your information stays private and secure.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="content-section services-section">
+    <div class="container mx-auto px-4">
+      <div class="section-heading"><span class="section-eyebrow">HOW WE HELP</span><h2>Our Financial Services</h2><p>We offer comprehensive financial advisory services tailored to entrepreneurs and professionals.</p></div>
+      <div class="service-grid">
+        <article class="feature-card"><span class="feature-icon"><i class="fas fa-chart-pie"></i></span><span class="feature-number">01</span><h3>Investment Strategy</h3><p>Customized investment portfolios designed to maximize returns while managing risk according to your financial goals.</p><a routerLink="/services">Learn More <i class="fas fa-arrow-right"></i></a></article>
+        <article class="feature-card"><span class="feature-icon"><i class="fas fa-business-time"></i></span><span class="feature-number">02</span><h3>Business Financial Planning</h3><p>Strategic financial planning for entrepreneurs to scale their businesses while optimizing tax strategies.</p><a routerLink="/services">Learn More <i class="fas fa-arrow-right"></i></a></article>
+        <article class="feature-card"><span class="feature-icon"><i class="fas fa-brain"></i></span><span class="feature-number">03</span><h3>Mindset Coaching</h3><p>Develop the entrepreneurial mindset needed to overcome financial barriers and achieve lasting wealth.</p><a routerLink="/services">Learn More <i class="fas fa-arrow-right"></i></a></article>
+      </div>
+      <div class="section-link"><a routerLink="/services">View All Services <i class="fas fa-arrow-right"></i></a></div>
+    </div>
+  </section>
+
+  <section id="benefits" class="metrics-section">
+    <div class="container mx-auto px-4">
+      <div class="metrics-intro"><span class="section-eyebrow">GROWING TOGETHER</span><h2>Real progress.<br><em>Shared success.</em></h2></div>
+      <div class="metrics-grid"><div><strong>500<span>+</span></strong><p>Clients served</p></div><div><strong>$5M<span>+</span></strong><p>Assets managed</p></div><div><strong>10<span>+</span></strong><p>Years experience</p></div><div><strong>98<span>%</span></strong><p>Client satisfaction</p></div></div>
+    </div>
+  </section>
+
+  <section class="content-section testimonials-section">
+    <div class="container mx-auto px-4">
+      <div class="section-heading"><span class="section-eyebrow">KIND WORDS</span><h2>What Our Clients Say</h2><p>Hear from entrepreneurs and professionals who transformed their financial future with us.</p></div>
+      <div class="testimonial-grid">
+        <article class="testimonial-card"><div class="quote-mark">“</div><p>Money &amp; Mindset Global helped me structure my business finances in a way that allowed me to scale rapidly.</p><div class="testimonial-person"><span>IN</span><div><b>Ibrahim Ngugi</b><small>Tech Entrepreneur</small></div><div class="stars">★★★★★</div></div></article>
+        <article class="testimonial-card"><div class="quote-mark">“</div><p>The mindset coaching completely changed my relationship with money.</p><div class="testimonial-person"><span>IC</span><div><b>Ivyne Chelang'at</b><small>Medical Professional</small></div><div class="stars">★★★★★</div></div></article>
+        <article class="testimonial-card"><div class="quote-mark">“</div><p>Their investment strategies helped me diversify and build a stronger financial future.</p><div class="testimonial-person"><span>KM</span><div><b>Kelvin Mwau</b><small>Network Engineer</small></div><div class="stars">★★★★★</div></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing-section">
+    <div class="closing-orb"></div>
+    <div class="container mx-auto px-4 closing-content"><span class="section-eyebrow">YOUR NEXT CHAPTER</span><h2>Ready to Transform<br>Your Financial Future?</h2><p>Talk with our financial advisors about your next step.</p><div><a routerLink="/contact" class="hero-primary press">Talk to an Expert <i class="fas fa-arrow-right"></i></a><a routerLink="/resources" class="closing-secondary">Download Resources</a></div></div>
+  </section>
+</div>

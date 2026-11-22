@@ -1,0 +1,125 @@
+<div class="admin-app">
+  <canvas #particleCanvas class="ambient-canvas"></canvas>
+  @if (!isAuthenticated) {
+    <main class="admin-login-screen">
+      <form class="admin-login-card" (ngSubmit)="loginAdmin()">
+        <a routerLink="/" class="admin-login-brand"><span class="brand-mark">N</span><span>Nexus <b>Analytics</b></span></a>
+        <p class="mono eyebrow">SECURE ADMIN ACCESS</p><h1>Welcome back.</h1><p class="admin-login-copy">Sign in to manage premium resources and publish free financial-track articles.</p>
+        <label>Email address<input [(ngModel)]="adminCredentials.email" name="adminEmail" type="email" required autocomplete="username"></label>
+        <label>Password<input [(ngModel)]="adminCredentials.password" name="adminPassword" type="password" required autocomplete="current-password"></label>
+        @if (adminError) { <p class="admin-message error">{{adminError}}</p> }
+        <button type="submit" class="admin-submit">Sign in <i class="fas fa-arrow-right"></i></button>
+        <a routerLink="/" class="back-to-site"><i class="fas fa-arrow-left"></i> Back to website</a>
+      </form>
+    </main>
+  } @else {
+    <div class="nexus-shell" [class.collapsed]="collapsed">
+      <aside class="nexus-rail">
+        <button class="brand" routerLink="/" title="Back to website"><span class="brand-mark">N</span><span class="brand-name">Nexus <b>Analytics</b></span></button>
+        <nav>
+          @for (item of navItems; track item[1]) {
+            <button [class.active]="active === item[1]" (click)="active=item[1]" [title]="item[1]"><i [class]="'fas ' + item[0]"></i><span>{{item[1]}}</span></button>
+          }
+        </nav>
+        <button class="collapse" (click)="collapsed=!collapsed"><i class="fas" [class.fa-chevron-right]="collapsed" [class.fa-chevron-left]="!collapsed"></i></button>
+      </aside>
+      <main class="nexus-main">
+        <header class="nexus-header">
+          <div><p class="mono eyebrow">MARKET COMMAND CENTER</p><h1>{{active}}</h1></div>
+          <div class="header-actions"><a class="icon-btn" routerLink="/" title="Public website"><i class="fas fa-globe"></i></a><button class="icon-btn" title="Notifications"><i class="fas fa-bell"></i><span class="notice"></span></button><div class="avatar">DK</div><button class="admin-logout" (click)="logoutAdmin()">Sign out</button></div>
+        </header>
+
+        @if (active === 'Settings') {
+          <section class="admin-content-workspace">
+            <div class="admin-content-heading"><div><p class="mono eyebrow">STAFF ACCESS</p><h2>Authorized users</h2><p>Only the primary administrator can grant or remove publishing access.</p></div><span class="admin-content-count">{{users.length}} authorized</span></div>
+            @if (role === 'admin') {
+              <div class="admin-content-grid">
+                <form class="admin-editor-card" (ngSubmit)="addAuthorizedUser()">
+                  <h3><i class="fas fa-user-plus"></i> Add an author</h3>
+                  <label>Full name<input [(ngModel)]="userForm.name" name="userName" maxlength="120" required></label>
+                  <label>Email address<input [(ngModel)]="userForm.email" name="userEmail" type="email" maxlength="254" required></label>
+                  <label>Temporary password<input [(ngModel)]="userForm.password" name="userPassword" type="password" minlength="8" required></label>
+                  <button class="admin-submit" type="submit">Authorize user <i class="fas fa-arrow-right"></i></button>
+                  @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
+                </form>
+                <section class="admin-list-card">
+                  <h3><i class="fas fa-users"></i> Publishing team</h3>
+                  @if (users.length) {
+                    @for (user of users; track user.id) {
+                      <article class="admin-list-item"><span class="admin-list-icon"><i class="fas fa-user"></i></span><div><b>{{user.name}}</b><small>{{user.email}} · Author</small></div><button title="Remove authorized user" (click)="removeAuthorizedUser(user)"><i class="fas fa-trash"></i></button></article>
+                    }
+                  } @else { <p class="admin-empty">No additional authors authorized yet.</p> }
+                </section>
+              </div>
+            } @else {
+              <p class="admin-empty">Author access allows blog and PDF publishing. Only the administrator can manage staff accounts.</p>
+            }
+          </section>
+        } @else if (active === 'Materials') {
+          <section class="admin-content-workspace">
+            <div class="admin-content-heading"><div><p class="mono eyebrow">PAID DOWNLOADS · KES</p><h2>Premium materials</h2><p>Upload a PDF and choose the one-time price. Visitors can preview or download it after M-Pesa confirms payment.</p></div><span class="admin-content-count">{{materials.length}} published</span></div>
+            <div class="admin-content-grid">
+              <form class="admin-editor-card" (ngSubmit)="publishMaterial()">
+                <h3><i class="fas fa-file-circle-plus"></i> Add a premium PDF</h3>
+                <label>Material title<input [(ngModel)]="materialForm.title" name="materialTitle" maxlength="120" required></label>
+                <label>Description<textarea [(ngModel)]="materialForm.description" name="materialDescription" rows="3" maxlength="1000" required></textarea></label>
+                <label>Financial track<select [(ngModel)]="materialForm.track" name="materialTrack"><option>Personal Finance</option><option>Investing Insights</option><option>Entrepreneurship &amp; Business Growth</option><option>Student Loans &amp; Financial Aid</option><option>Career Development</option><option>Money Mindset &amp; Personal Growth</option><option>Global Perspectives</option></select></label>
+                <label>One-time price (KES)<input [(ngModel)]="materialForm.priceKes" name="materialPrice" type="number" min="1" max="1000000" step="1" required></label>
+                <label class="file-picker">PDF file<input type="file" accept="application/pdf,.pdf" (change)="selectPdf($event)" required><span><i class="fas fa-cloud-arrow-up"></i> {{selectedPdf?.name || 'Choose a PDF (max 20 MB)'}}</span></label>
+                <button class="admin-submit" type="submit" [disabled]="!selectedPdf">Publish material <i class="fas fa-arrow-right"></i></button>
+                @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
+              </form>
+              <section class="admin-list-card">
+                <h3><i class="fas fa-layer-group"></i> Published materials</h3>
+                @if (materials.length) {
+                  @for (material of materials; track material.id) {
+                    <article class="admin-list-item"><span class="admin-list-icon"><i class="fas fa-file-pdf"></i></span><div><b>{{material.title}}</b><small>{{material.track}} · {{material.createdAt.slice(0, 10)}}</small></div><strong>KES {{material.priceKes}}</strong><button title="Delete material" (click)="removeMaterial(material)"><i class="fas fa-trash"></i></button></article>
+                  }
+                } @else { <p class="admin-empty">No premium materials published yet.</p> }
+              </section>
+            </div>
+          </section>
+        } @else if (active === 'Daily Blog') {
+          <section class="admin-content-workspace">
+            <div class="admin-content-heading"><div><p class="mono eyebrow">FREE PUBLIC ARTICLES</p><h2>Daily financial-track blog</h2><p>Publish practical financial education that every website visitor can read without paying.</p></div><span class="admin-content-count">{{posts.length}} published</span></div>
+            <div class="admin-content-grid">
+              <form class="admin-editor-card" (ngSubmit)="publishPost()">
+                <h3><i class="fas fa-pen-to-square"></i> Write an article</h3>
+                <label>Article title<input [(ngModel)]="blogForm.title" name="blogTitle" maxlength="160" required></label>
+                <label>Financial track<select [(ngModel)]="blogForm.track" name="blogTrack"><option>Personal Finance</option><option>Investing Insights</option><option>Innovation &amp; Future Trends</option><option>Entrepreneurship &amp; Business Growth</option><option>Student Loans &amp; Financial Aid</option><option>Career Development</option><option>Money Mindset &amp; Personal Growth</option><option>Global Perspectives</option></select></label>
+                <label>Short summary<textarea [(ngModel)]="blogForm.summary" name="blogSummary" rows="2" maxlength="400" required></textarea></label>
+                <label>Article text<textarea [(ngModel)]="blogForm.body" name="blogBody" rows="8" minlength="40" maxlength="40000" required></textarea></label>
+                <button class="admin-submit" type="submit">Publish free article <i class="fas fa-arrow-right"></i></button>
+                @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
+              </form>
+              <section class="admin-list-card">
+                <h3><i class="fas fa-newspaper"></i> Published articles</h3>
+                @if (posts.length) {
+                  @for (post of posts; track post.id) {
+                    <article class="admin-list-item"><span class="admin-list-icon blog"><i class="fas fa-newspaper"></i></span><div><b>{{post.title}}</b><small>{{post.track}} · {{post.publishedAt.slice(0, 10)}}</small></div><button title="Delete article" (click)="removePost(post)"><i class="fas fa-trash"></i></button></article>
+                  }
+                } @else { <p class="admin-empty">No articles published yet.</p> }
+              </section>
+            </div>
+          </section>
+        } @else {
+          <section class="ticker" aria-label="Market ticker"><div class="marquee-track">@for (ticker of ['S&P 500 +0.84%','NASDAQ +1.12%','BTC $67,842','KES/USD 129.42','Gold $2,338','DOW +0.31%','S&P 500 +0.84%','NASDAQ +1.12%','BTC $67,842','KES/USD 129.42','Gold $2,338','DOW +0.31%']; track $index) {<span><i></i>{{ticker}}</span>}</div></section>
+          <section class="metric-grid">
+            <article><p>Total Portfolio</p><h2>$284,620</h2><span class="gain"><i class="fas fa-arrow-trend-up"></i> 12.8%</span><div class="spark-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+            <article><p>Market Value</p><h2>$96,480</h2><span class="gain"><i class="fas fa-arrow-trend-up"></i> 8.4%</span><div class="spark-bars teal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+            <article><p>Monthly Return</p><h2>$18,240</h2><span class="gain"><i class="fas fa-arrow-trend-up"></i> 21.2%</span><div class="spark-bars mint"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+            <article><p>Risk Index</p><h2>Low · 34</h2><span class="gain"><i class="fas fa-shield-halved"></i> Stable</span><div class="risk-ring">34</div></article>
+          </section>
+          <section class="analytics-grid">
+            <article class="chart-card">
+              <div class="card-head"><div><p class="mono">PERFORMANCE</p><h3>Portfolio Growth</h3></div><select><option>Last 12 months</option><option>Last 30 days</option></select></div>
+              <div class="chart-wrap"><div class="chart-y"><span>$300K</span><span>$200K</span><span>$100K</span><span>$0</span></div><svg viewBox="0 0 760 260" preserveAspectRatio="none"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35cbb5" stop-opacity=".38"/><stop offset="1" stop-color="#35cbb5" stop-opacity="0"/></linearGradient></defs><g class="grid"><line x1="0" y1="20" x2="760" y2="20"/><line x1="0" y1="100" x2="760" y2="100"/><line x1="0" y1="180" x2="760" y2="180"/><line x1="0" y1="250" x2="760" y2="250"/></g><path class="area" d="M0 230 C70 215 90 180 145 190 S230 205 275 155 S350 130 390 145 S470 102 520 115 S610 70 660 82 S725 38 760 28 L760 260 L0 260 Z"/><path class="line" d="M0 230 C70 215 90 180 145 190 S230 205 275 155 S350 130 390 145 S470 102 520 115 S610 70 660 82 S725 38 760 28"/></svg></div>
+              <div class="chart-x mono"><span>JAN</span><span>MAR</span><span>JUN</span><span>SEP</span><span>DEC</span></div>
+            </article>
+            <article class="allocation-card"><div class="card-head"><div><p class="mono">ALLOCATION</p><h3>Asset Mix</h3></div><button class="icon-btn"><i class="fas fa-ellipsis"></i></button></div><div class="donut"><div><strong>68%</strong><span>Stable</span></div></div><ul><li><i class="equity"></i><span>Equity</span><b>42%</b></li><li><i class="fixed"></i><span>Fixed Income</span><b>26%</b></li><li><i class="crypto"></i><span>Digital Assets</span><b>18%</b></li><li><i class="cash"></i><span>Cash</span><b>14%</b></li></ul></article>
+          </section>
+        }
+      </main>
+    </div>
+  }
+</div>

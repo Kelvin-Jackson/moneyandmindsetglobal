@@ -1,0 +1,43 @@
+<main id="expert-consultation" class="subpage contact-page">
+  <section class="subpage-hero">
+    <div class="page-hero-art" aria-hidden="true"></div>
+    <div class="container mx-auto px-4 subpage-hero-inner">
+      <span class="page-eyebrow"><i class="fas fa-sparkles"></i> WE’RE HERE TO HELP</span>
+      <h1>Let’s talk about<br><em>your next move.</em></h1>
+      <p>Get in touch with our team for financial guidance, mindset coaching, or any questions you may have.</p>
+      <div class="page-hero-tags"><span>Thoughtful guidance</span><span>Real conversations</span><span>Practical next steps</span></div>
+    </div>
+  </section>
+  <section class="subpage-content contact-content">
+    <div class="container mx-auto px-4 contact-grid">
+      <div class="contact-form-column">
+        <span class="section-eyebrow">SEND US A MESSAGE</span><h2>Get In Touch</h2><p>We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+        <form (ngSubmit)="submit()" class="contact-form">
+          <div class="contact-name-row"><label>First Name<input [(ngModel)]="form.firstName" name="firstName" required placeholder="First Name"></label><label>Last Name<input [(ngModel)]="form.lastName" name="lastName" required placeholder="Last Name"></label></div>
+          <label>Email Address<input [(ngModel)]="form.email" name="email" type="email" required placeholder="Email Address"></label>
+          <label>Subject<select [(ngModel)]="form.subject" name="subject"><option>General Inquiry</option><option>Financial Consultation</option><option>Mindset Coaching</option><option>Business Planning</option><option>Investment Strategy</option><option>Other</option></select></label>
+          <label>Message<textarea [(ngModel)]="form.message" name="message" rows="5" required placeholder="How can we help?"></textarea></label>
+          <button type="submit" class="subpage-primary">Send Message <i class="fas fa-arrow-right"></i></button>
+        </form>
+      </div>
+      <aside class="contact-info-card">
+        <span class="section-eyebrow">CONTACT INFORMATION</span><h3>Let’s make a plan.</h3>
+        <div class="contact-info-item"><span><i class="fas fa-location-dot"></i></span><div><b>Our Location</b><p>Juja<br>Nairobi, Kenya</p></div></div>
+        <div class="contact-info-item"><span><i class="fas fa-phone"></i></span><div><b>Phone Number</b><p>+254 701 029 013</p></div></div>
+        <div class="contact-info-item"><span><i class="fas fa-envelope"></i></span><div><b>Email Address</b><p>info@moneyandmindsetglobal.com</p></div></div>
+        <div class="contact-info-item"><span><i class="fas fa-clock"></i></span><div><b>Business Hours</b><p>Monday - Friday: 9:00 AM - 6:00 PM<br>Sunday: 10:00 AM - 2:00 PM</p></div></div>
+        <div class="contact-socials"><b>Follow Us</b><div><a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a><a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a><a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a><a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a></div></div>
+      </aside>
+    </div>
+  </section>
+  <section class="faq-section">
+    <div class="container mx-auto px-4"><div class="subpage-section-heading"><span class="section-eyebrow">GOOD TO KNOW</span><h2>Frequently Asked Questions</h2></div>
+      <div class="faq-grid">
+        <article class="faq-card"><span>01</span><h3>How do I schedule a consultation?</h3><p>You can talk to an expert by clicking the "Talk to an Expert" button, filling out our contact form, or calling us directly at +254 701 029 013.</p></article>
+        <article class="faq-card"><span>02</span><h3>What is the cost of your services?</h3><p>We offer various service packages tailored to different needs and budgets. We offer a free initial assessment to determine the best approach for you.</p></article>
+        <article class="faq-card"><span>03</span><h3>Do you offer online consultations?</h3><p>Yes, we offer both in-person and online consultations to accommodate clients from different locations and with varying schedules.</p></article>
+        <article class="faq-card"><span>04</span><h3>How can I access your educational resources?</h3><p>We regularly publish articles, guides, and resources on our website. Subscribe to our newsletter for weekly insights and tips.</p></article>
+      </div>
+    </div>
+  </section>
+</main>

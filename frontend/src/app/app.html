@@ -1,0 +1,72 @@
+@if (!isAdmin) {
+<nav class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40" [class.public-nav]="!isAdmin">
+  <div class="container mx-auto px-4">
+    <div class="flex justify-between items-center py-4">
+      <a routerLink="/" class="flex items-center">
+        <i class="fas fa-chart-line text-primary text-2xl mr-2"></i>
+        <span class="text-xl font-bold text-primary">Money &amp; Mindset Global</span>
+      </a>
+      <div class="hidden md:flex space-x-8">
+        <a routerLink="/" routerLinkActive="text-primary font-bold" [routerLinkActiveOptions]="{exact:true}" class="text-gray-600 hover:text-primary font-medium">Home</a>
+        <a routerLink="/services" routerLinkActive="text-primary font-bold" class="text-gray-600 hover:text-primary font-medium">Services</a>
+        <a routerLink="/about" routerLinkActive="text-primary font-bold" class="text-gray-600 hover:text-primary font-medium">About</a>
+        <a routerLink="/resources" routerLinkActive="text-primary font-bold" class="text-gray-600 hover:text-primary font-medium">Resources</a>
+        <a [routerLink]="['/resources']" fragment="articles" routerLinkActive="text-primary font-bold" class="text-gray-600 hover:text-primary font-medium">Blog</a>
+        <a routerLink="/contact" routerLinkActive="text-primary font-bold" class="text-gray-600 hover:text-primary font-medium">Contact</a>
+      </div>
+      <div class="hidden md:flex items-center space-x-4">
+        <button (click)="openLogin()" class="text-gray-600 hover:text-primary font-medium press">Login</button>
+        <button (click)="openConsultation()" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition">Talk to an Expert</button>
+      </div>
+      <button class="md:hidden text-gray-600" (click)="mobileMenu = !mobileMenu"><i class="fas fa-bars text-xl"></i></button>
+    </div>
+    @if (mobileMenu) {
+      <div class="md:hidden py-4 border-t border-gray-200">
+        <a (click)="closeMenus()" routerLink="/" class="block py-2 text-gray-600">Home</a>
+        <a (click)="closeMenus()" routerLink="/services" class="block py-2 text-gray-600">Services</a>
+        <a (click)="closeMenus()" routerLink="/about" class="block py-2 text-gray-600">About</a>
+        <a (click)="closeMenus()" routerLink="/resources" class="block py-2 text-gray-600">Resources</a>
+        <a (click)="closeMenus()" [routerLink]="['/resources']" fragment="articles" class="block py-2 text-gray-600">Blog</a>
+        <a (click)="closeMenus()" routerLink="/contact" class="block py-2 text-gray-600">Contact</a>
+        <div class="pt-4 border-t"><button (click)="openLogin()" class="block mb-2">Login</button><button (click)="openConsultation()" class="bg-primary text-white px-4 py-2 rounded-lg">Talk to an Expert</button></div>
+      </div>
+    }
+  </div>
+</nav>
+}
+
+<router-outlet></router-outlet>
+
+@if (!isAdmin) {
+<footer class="bg-gray-950 text-white py-12">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div><div class="flex items-center mb-4"><i class="fas fa-chart-line text-accent text-2xl mr-2"></i><span class="text-xl font-bold">Money &amp; Mindset Global</span></div><p class="text-gray-400">Helping entrepreneurs and professionals achieve financial freedom through strategic advisory and mindset transformation.</p></div>
+      <div><h3 class="text-lg font-bold mb-4">Quick Links</h3><ul class="space-y-2"><li><a routerLink="/" class="text-gray-400 hover:text-white">Home</a></li><li><a routerLink="/services" class="text-gray-400 hover:text-white">Services</a></li><li><a routerLink="/about" class="text-gray-400 hover:text-white">About Us</a></li><li><a routerLink="/resources" class="text-gray-400 hover:text-white">Resources</a></li><li><a [routerLink]="['/resources']" fragment="articles" class="text-gray-400 hover:text-white">Blog</a></li><li><a routerLink="/contact" class="text-gray-400 hover:text-white">Contact</a></li></ul></div>
+      <div><h3 class="text-lg font-bold mb-4">Services</h3><ul class="space-y-2"><li><a routerLink="/services" class="text-gray-400 hover:text-white">Personal Finance</a></li><li><a routerLink="/services" class="text-gray-400 hover:text-white">Investing Insights</a></li><li><a routerLink="/services" class="text-gray-400 hover:text-white">Innovation &amp; Future Trends</a></li><li><a routerLink="/services" class="text-gray-400 hover:text-white">Entrepreneurship</a></li><li><a routerLink="/services" class="text-gray-400 hover:text-white">Career Development</a></li></ul></div>
+      <div><h3 class="text-lg font-bold mb-4">Contact Us</h3><ul class="space-y-2"><li><i class="fas fa-map-marker-alt text-accent mr-2"></i><span class="text-gray-400">Nairobi, Kenya</span></li><li><i class="fas fa-phone text-accent mr-2"></i><span class="text-gray-400">(+254) 701 029 013</span></li><li><i class="fas fa-envelope text-accent mr-2"></i><span class="text-gray-400">info@moneyandmindset.com</span></li></ul></div>
+    </div>
+    <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400"><p>&copy; 2026 Money &amp; Mindset Global. All rights reserved.</p></div>
+  </div>
+</footer>
+}
+
+<a href="https://wa.me/254701029013" target="_blank" rel="noopener" class="whatsapp-toast spring" aria-label="Contact us on WhatsApp" title="Chat on WhatsApp">
+  <i class="fab fa-whatsapp text-2xl"></i>
+</a>
+
+@if (consultationModal) {
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" (click)="consultationModal=false">
+  <div class="modal-panel rounded-xl p-8 max-w-md w-full mx-4 max-h-[90vh] overflow-auto" (click)="$event.stopPropagation()">
+    <div class="flex justify-between mb-6"><h3 class="text-2xl font-bold text-primary">Talk to an Expert</h3><button (click)="consultationModal=false"><i class="fas fa-times"></i></button></div>
+    <form (ngSubmit)="submitConsultation()" class="space-y-4">
+      <input [(ngModel)]="consultation.fullName" name="fullName" required placeholder="Full Name" class="w-full px-4 py-2 border rounded-lg">
+      <input [(ngModel)]="consultation.email" name="email" type="email" required placeholder="Email Address" class="w-full px-4 py-2 border rounded-lg">
+      <input [(ngModel)]="consultation.phone" name="phone" type="tel" required placeholder="Phone Number" class="w-full px-4 py-2 border rounded-lg">
+      <input [(ngModel)]="consultation.date" name="date" type="date" required class="w-full px-4 py-2 border rounded-lg">
+      <select [(ngModel)]="consultation.type" name="type" class="w-full px-4 py-2 border rounded-lg"><option>Financial Assessment</option><option>Investment Strategy</option><option>Business Planning</option><option>Mindset Coaching</option><option>Other</option></select>
+      <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-bold">Send Consultation Request</button>
+    </form>
+  </div>
+</div>
+}

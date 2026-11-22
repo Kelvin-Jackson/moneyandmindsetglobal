@@ -1,0 +1,26 @@
+:host { display:block; }
+nav.public-nav { background:rgba(3,8,14,.96) !important; border-bottom:1px solid rgba(231,246,237,.08); box-shadow:none !important; }
+nav.public-nav .container { max-width:1210px; }
+nav.public-nav a.flex { color:#f3f7f4; }
+nav.public-nav a.flex .text-primary { color:#f2f7f4 !important; }
+nav.public-nav a.flex .fas { color:#79e7a9 !important; }
+nav.public-nav .hidden.md\:flex.space-x-8 a { color:#aebbb5 !important; font-size:12px; transition:color .2s; }
+nav.public-nav .hidden.md\:flex.space-x-8 a:hover,nav.public-nav .hidden.md\:flex.space-x-8 a.text-primary { color:#79e7a9 !important; }
+nav.public-nav .hidden.md\:flex.items-center button:first-child { color:#dce7e0 !important; font-size:12px; }
+nav.public-nav .hidden.md\:flex.items-center button:first-child:hover { color:#79e7a9 !important; }
+nav.public-nav .hidden.md\:flex.items-center button:nth-child(2) { border:1px solid #79e7a9; background:transparent !important; color:#a1efbd !important; border-radius:8px; padding:9px 17px; font-size:11px; }
+nav.public-nav .hidden.md\:flex.items-center button:nth-child(2):hover { background:#79e7a9 !important; color:#071910 !important; }
+nav.public-nav .hidden.md\:flex.items-center button:nth-child(3) { border:1px solid #79e7a9; background:#79e7a9 !important; color:#071910 !important; border-radius:8px; padding:9px 17px; font-size:11px; font-weight:700; }
+nav.public-nav .md\:hidden.text-gray-600 { color:#e5eee9; }
+nav.public-nav .md\:hidden.py-4 { padding:16px; background:#080f14; }
+nav.public-nav .md\:hidden.py-4 a { color:#b6c1bc; }
+nav.public-nav .md\:hidden.py-4 button { color:#dce7e0; }
+nav.public-nav .md\:hidden.py-4 button.bg-primary { background:#79e7a9 !important; color:#071910 !important; }
+nav.public-nav .md\:hidden.py-4 button.text-primary { color:#79e7a9 !important; }
+@media(max-width:767px) {
+  nav.public-nav .hidden.md\:flex.space-x-8 { display:none; }
+  nav.public-nav .hidden.md\:flex.items-center { display:none; }
+}
+.modal-panel { border:1px solid rgba(219,248,232,.12); background:linear-gradient(145deg,#132024,#0a1116); color:#f0f7f3; }
+.modal-panel input,.modal-panel select { border-color:rgba(224,242,231,.14); background:#091216; color:#edf5f0; }
+.modal-panel input::placeholder { color:#75847f; }
