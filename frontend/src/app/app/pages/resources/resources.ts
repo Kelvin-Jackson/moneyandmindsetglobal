@@ -2,16 +2,18 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CurrencyPipe } from '@angular/common';
 import { Subscription, concatMap, filter, interval, take } from 'rxjs';
-import { ApiService, BlogPost, PremiumMaterial } from '../../api';
+import { ApiService, BlogPost, DailyBulletin, PremiumMaterial } from '../../api';
 
 @Component({
   imports: [FormsModule, CurrencyPipe],
   selector: 'app-resources',
+  styleUrl: './resources.scss',
   templateUrl: './resources.html',
 })
 export class Resources implements OnInit, OnDestroy {
   email = '';
   blogPosts: BlogPost[] = [];
+  bulletins: DailyBulletin[] = [];
   materials: PremiumMaterial[] = [];
   selectedArticle: BlogPost | null = null;
   selectedMaterial: PremiumMaterial | null = null;
@@ -20,6 +22,8 @@ export class Resources implements OnInit, OnDestroy {
   downloadToken = '';
   purchaseMessage = '';
   catalogError = '';
+  bulletinError = '';
+  calculator = { startingBalance: 10000, monthlyContribution: 5000, annualReturn: 8, years: 10 };
   private polling?: Subscription;
 
   constructor(public api: ApiService) {}
@@ -33,9 +37,29 @@ export class Resources implements OnInit, OnDestroy {
       next: (response) => this.materials = response.data,
       error: () => this.catalogError = 'Premium materials are temporarily unavailable.'
     });
+    this.api.bulletins().subscribe({
+      next: (response) => this.bulletins = response.data,
+      error: () => this.bulletinError = 'Daily bulletins are temporarily unavailable.'
+    });
   }
 
   ngOnDestroy() { this.polling?.unsubscribe(); }
+
+  get projectedBalance(): number | null {
+    const { startingBalance, monthlyContribution, annualReturn, years } = this.calculator;
+    if (![startingBalance, monthlyContribution, annualReturn, years].every(Number.isFinite) ||
+      startingBalance < 0 || monthlyContribution < 0 || annualReturn < 0 || years < 1 || years > 60) {
+      return null;
+    }
+
+    const months = years * 12;
+    const monthlyRate = annualReturn / 1200;
+    const growthFactor = (1 + monthlyRate) ** months;
+    const contributionsValue = monthlyRate === 0
+      ? monthlyContribution * months
+      : monthlyContribution * ((growthFactor - 1) / monthlyRate);
+    return startingBalance * growthFactor + contributionsValue;
+  }
 
   openPurchase(material: PremiumMaterial) {
     this.selectedMaterial = material;

@@ -1,125 +1,610 @@
 <div class="admin-app">
   <canvas #particleCanvas class="ambient-canvas"></canvas>
   @if (!isAuthenticated) {
-    <main class="admin-login-screen">
-      <form class="admin-login-card" (ngSubmit)="loginAdmin()">
-        <a routerLink="/" class="admin-login-brand"><span class="brand-mark">N</span><span>Nexus <b>Analytics</b></span></a>
-        <p class="mono eyebrow">SECURE ADMIN ACCESS</p><h1>Welcome back.</h1><p class="admin-login-copy">Sign in to manage premium resources and publish free financial-track articles.</p>
-        <label>Email address<input [(ngModel)]="adminCredentials.email" name="adminEmail" type="email" required autocomplete="username"></label>
-        <label>Password<input [(ngModel)]="adminCredentials.password" name="adminPassword" type="password" required autocomplete="current-password"></label>
-        @if (adminError) { <p class="admin-message error">{{adminError}}</p> }
-        <button type="submit" class="admin-submit">Sign in <i class="fas fa-arrow-right"></i></button>
-        <a routerLink="/" class="back-to-site"><i class="fas fa-arrow-left"></i> Back to website</a>
-      </form>
-    </main>
+  <main class="admin-login-screen">
+    <form class="admin-login-card" (ngSubmit)="loginAdmin()">
+      <a routerLink="/" class="admin-login-brand"><span class="brand-mark">N</span><span>Nexus
+          <b>Analytics</b></span></a>
+      <p class="mono eyebrow">SECURE STAFF ACCESS</p>
+      <h1>Welcome back.</h1>
+      <p class="admin-login-copy">Sign in to publish resources, articles, and daily bulletins. Staff sign-in requires
+        credentials configured by the administrator.</p>
+      <label>Email address<input [(ngModel)]="adminCredentials.email" name="adminEmail" type="email" required
+          autocomplete="username"></label>
+      <label>Password<input [(ngModel)]="adminCredentials.password" name="adminPassword" type="password" required
+          autocomplete="current-password"></label>
+      @if (adminError) { <p class="admin-message error">{{adminError}}</p> }
+      <button type="submit" class="admin-submit">Sign in <i class="fas fa-arrow-right"></i></button>
+      <a routerLink="/" class="back-to-site"><i class="fas fa-arrow-left"></i> Back to website</a>
+    </form>
+  </main>
   } @else {
-    <div class="nexus-shell" [class.collapsed]="collapsed">
-      <aside class="nexus-rail">
-        <button class="brand" routerLink="/" title="Back to website"><span class="brand-mark">N</span><span class="brand-name">Nexus <b>Analytics</b></span></button>
-        <nav>
-          @for (item of navItems; track item[1]) {
-            <button [class.active]="active === item[1]" (click)="active=item[1]" [title]="item[1]"><i [class]="'fas ' + item[0]"></i><span>{{item[1]}}</span></button>
-          }
-        </nav>
-        <button class="collapse" (click)="collapsed=!collapsed"><i class="fas" [class.fa-chevron-right]="collapsed" [class.fa-chevron-left]="!collapsed"></i></button>
-      </aside>
-      <main class="nexus-main">
-        <header class="nexus-header">
-          <div><p class="mono eyebrow">MARKET COMMAND CENTER</p><h1>{{active}}</h1></div>
-          <div class="header-actions"><a class="icon-btn" routerLink="/" title="Public website"><i class="fas fa-globe"></i></a><button class="icon-btn" title="Notifications"><i class="fas fa-bell"></i><span class="notice"></span></button><div class="avatar">DK</div><button class="admin-logout" (click)="logoutAdmin()">Sign out</button></div>
-        </header>
-
-        @if (active === 'Settings') {
-          <section class="admin-content-workspace">
-            <div class="admin-content-heading"><div><p class="mono eyebrow">STAFF ACCESS</p><h2>Authorized users</h2><p>Only the primary administrator can grant or remove publishing access.</p></div><span class="admin-content-count">{{users.length}} authorized</span></div>
-            @if (role === 'admin') {
-              <div class="admin-content-grid">
-                <form class="admin-editor-card" (ngSubmit)="addAuthorizedUser()">
-                  <h3><i class="fas fa-user-plus"></i> Add an author</h3>
-                  <label>Full name<input [(ngModel)]="userForm.name" name="userName" maxlength="120" required></label>
-                  <label>Email address<input [(ngModel)]="userForm.email" name="userEmail" type="email" maxlength="254" required></label>
-                  <label>Temporary password<input [(ngModel)]="userForm.password" name="userPassword" type="password" minlength="8" required></label>
-                  <button class="admin-submit" type="submit">Authorize user <i class="fas fa-arrow-right"></i></button>
-                  @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
-                </form>
-                <section class="admin-list-card">
-                  <h3><i class="fas fa-users"></i> Publishing team</h3>
-                  @if (users.length) {
-                    @for (user of users; track user.id) {
-                      <article class="admin-list-item"><span class="admin-list-icon"><i class="fas fa-user"></i></span><div><b>{{user.name}}</b><small>{{user.email}} · Author</small></div><button title="Remove authorized user" (click)="removeAuthorizedUser(user)"><i class="fas fa-trash"></i></button></article>
-                    }
-                  } @else { <p class="admin-empty">No additional authors authorized yet.</p> }
-                </section>
-              </div>
-            } @else {
-              <p class="admin-empty">Author access allows blog and PDF publishing. Only the administrator can manage staff accounts.</p>
-            }
-          </section>
-        } @else if (active === 'Materials') {
-          <section class="admin-content-workspace">
-            <div class="admin-content-heading"><div><p class="mono eyebrow">PAID DOWNLOADS · KES</p><h2>Premium materials</h2><p>Upload a PDF and choose the one-time price. Visitors can preview or download it after M-Pesa confirms payment.</p></div><span class="admin-content-count">{{materials.length}} published</span></div>
-            <div class="admin-content-grid">
-              <form class="admin-editor-card" (ngSubmit)="publishMaterial()">
-                <h3><i class="fas fa-file-circle-plus"></i> Add a premium PDF</h3>
-                <label>Material title<input [(ngModel)]="materialForm.title" name="materialTitle" maxlength="120" required></label>
-                <label>Description<textarea [(ngModel)]="materialForm.description" name="materialDescription" rows="3" maxlength="1000" required></textarea></label>
-                <label>Financial track<select [(ngModel)]="materialForm.track" name="materialTrack"><option>Personal Finance</option><option>Investing Insights</option><option>Entrepreneurship &amp; Business Growth</option><option>Student Loans &amp; Financial Aid</option><option>Career Development</option><option>Money Mindset &amp; Personal Growth</option><option>Global Perspectives</option></select></label>
-                <label>One-time price (KES)<input [(ngModel)]="materialForm.priceKes" name="materialPrice" type="number" min="1" max="1000000" step="1" required></label>
-                <label class="file-picker">PDF file<input type="file" accept="application/pdf,.pdf" (change)="selectPdf($event)" required><span><i class="fas fa-cloud-arrow-up"></i> {{selectedPdf?.name || 'Choose a PDF (max 20 MB)'}}</span></label>
-                <button class="admin-submit" type="submit" [disabled]="!selectedPdf">Publish material <i class="fas fa-arrow-right"></i></button>
-                @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
-              </form>
-              <section class="admin-list-card">
-                <h3><i class="fas fa-layer-group"></i> Published materials</h3>
-                @if (materials.length) {
-                  @for (material of materials; track material.id) {
-                    <article class="admin-list-item"><span class="admin-list-icon"><i class="fas fa-file-pdf"></i></span><div><b>{{material.title}}</b><small>{{material.track}} · {{material.createdAt.slice(0, 10)}}</small></div><strong>KES {{material.priceKes}}</strong><button title="Delete material" (click)="removeMaterial(material)"><i class="fas fa-trash"></i></button></article>
-                  }
-                } @else { <p class="admin-empty">No premium materials published yet.</p> }
-              </section>
-            </div>
-          </section>
-        } @else if (active === 'Daily Blog') {
-          <section class="admin-content-workspace">
-            <div class="admin-content-heading"><div><p class="mono eyebrow">FREE PUBLIC ARTICLES</p><h2>Daily financial-track blog</h2><p>Publish practical financial education that every website visitor can read without paying.</p></div><span class="admin-content-count">{{posts.length}} published</span></div>
-            <div class="admin-content-grid">
-              <form class="admin-editor-card" (ngSubmit)="publishPost()">
-                <h3><i class="fas fa-pen-to-square"></i> Write an article</h3>
-                <label>Article title<input [(ngModel)]="blogForm.title" name="blogTitle" maxlength="160" required></label>
-                <label>Financial track<select [(ngModel)]="blogForm.track" name="blogTrack"><option>Personal Finance</option><option>Investing Insights</option><option>Innovation &amp; Future Trends</option><option>Entrepreneurship &amp; Business Growth</option><option>Student Loans &amp; Financial Aid</option><option>Career Development</option><option>Money Mindset &amp; Personal Growth</option><option>Global Perspectives</option></select></label>
-                <label>Short summary<textarea [(ngModel)]="blogForm.summary" name="blogSummary" rows="2" maxlength="400" required></textarea></label>
-                <label>Article text<textarea [(ngModel)]="blogForm.body" name="blogBody" rows="8" minlength="40" maxlength="40000" required></textarea></label>
-                <button class="admin-submit" type="submit">Publish free article <i class="fas fa-arrow-right"></i></button>
-                @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
-              </form>
-              <section class="admin-list-card">
-                <h3><i class="fas fa-newspaper"></i> Published articles</h3>
-                @if (posts.length) {
-                  @for (post of posts; track post.id) {
-                    <article class="admin-list-item"><span class="admin-list-icon blog"><i class="fas fa-newspaper"></i></span><div><b>{{post.title}}</b><small>{{post.track}} · {{post.publishedAt.slice(0, 10)}}</small></div><button title="Delete article" (click)="removePost(post)"><i class="fas fa-trash"></i></button></article>
-                  }
-                } @else { <p class="admin-empty">No articles published yet.</p> }
-              </section>
-            </div>
-          </section>
-        } @else {
-          <section class="ticker" aria-label="Market ticker"><div class="marquee-track">@for (ticker of ['S&P 500 +0.84%','NASDAQ +1.12%','BTC $67,842','KES/USD 129.42','Gold $2,338','DOW +0.31%','S&P 500 +0.84%','NASDAQ +1.12%','BTC $67,842','KES/USD 129.42','Gold $2,338','DOW +0.31%']; track $index) {<span><i></i>{{ticker}}</span>}</div></section>
-          <section class="metric-grid">
-            <article><p>Total Portfolio</p><h2>$284,620</h2><span class="gain"><i class="fas fa-arrow-trend-up"></i> 12.8%</span><div class="spark-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
-            <article><p>Market Value</p><h2>$96,480</h2><span class="gain"><i class="fas fa-arrow-trend-up"></i> 8.4%</span><div class="spark-bars teal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
-            <article><p>Monthly Return</p><h2>$18,240</h2><span class="gain"><i class="fas fa-arrow-trend-up"></i> 21.2%</span><div class="spark-bars mint"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
-            <article><p>Risk Index</p><h2>Low · 34</h2><span class="gain"><i class="fas fa-shield-halved"></i> Stable</span><div class="risk-ring">34</div></article>
-          </section>
-          <section class="analytics-grid">
-            <article class="chart-card">
-              <div class="card-head"><div><p class="mono">PERFORMANCE</p><h3>Portfolio Growth</h3></div><select><option>Last 12 months</option><option>Last 30 days</option></select></div>
-              <div class="chart-wrap"><div class="chart-y"><span>$300K</span><span>$200K</span><span>$100K</span><span>$0</span></div><svg viewBox="0 0 760 260" preserveAspectRatio="none"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35cbb5" stop-opacity=".38"/><stop offset="1" stop-color="#35cbb5" stop-opacity="0"/></linearGradient></defs><g class="grid"><line x1="0" y1="20" x2="760" y2="20"/><line x1="0" y1="100" x2="760" y2="100"/><line x1="0" y1="180" x2="760" y2="180"/><line x1="0" y1="250" x2="760" y2="250"/></g><path class="area" d="M0 230 C70 215 90 180 145 190 S230 205 275 155 S350 130 390 145 S470 102 520 115 S610 70 660 82 S725 38 760 28 L760 260 L0 260 Z"/><path class="line" d="M0 230 C70 215 90 180 145 190 S230 205 275 155 S350 130 390 145 S470 102 520 115 S610 70 660 82 S725 38 760 28"/></svg></div>
-              <div class="chart-x mono"><span>JAN</span><span>MAR</span><span>JUN</span><span>SEP</span><span>DEC</span></div>
-            </article>
-            <article class="allocation-card"><div class="card-head"><div><p class="mono">ALLOCATION</p><h3>Asset Mix</h3></div><button class="icon-btn"><i class="fas fa-ellipsis"></i></button></div><div class="donut"><div><strong>68%</strong><span>Stable</span></div></div><ul><li><i class="equity"></i><span>Equity</span><b>42%</b></li><li><i class="fixed"></i><span>Fixed Income</span><b>26%</b></li><li><i class="crypto"></i><span>Digital Assets</span><b>18%</b></li><li><i class="cash"></i><span>Cash</span><b>14%</b></li></ul></article>
-          </section>
+  <div class="nexus-shell" [class.collapsed]="collapsed">
+    <aside class="nexus-rail">
+      <button class="brand" routerLink="/" title="Back to website"><span class="brand-mark">N</span><span
+          class="brand-name">Nexus <b>Analytics</b></span></button>
+      <nav>
+        @for (item of navItems; track item[1]) {
+        <button [class.active]="active === item[1]" (click)="active=item[1]" [title]="item[1]"><i
+            [class]="'fas ' + item[0]"></i><span>{{item[1]}}</span></button>
         }
-      </main>
-    </div>
+      </nav>
+      <button class="collapse" (click)="collapsed=!collapsed"><i class="fas" [class.fa-chevron-right]="collapsed"
+          [class.fa-chevron-left]="!collapsed"></i></button>
+    </aside>
+    <main class="nexus-main">
+      <header class="nexus-header">
+        <div>
+          <p class="mono eyebrow">STAFF WORKSPACE</p>
+          <h1>{{active}}</h1>
+        </div>
+        <div class="header-actions"><a class="icon-btn" routerLink="/" title="Public website"
+            aria-label="Public website"><i class="fas fa-globe"></i></a><button class="icon-btn" title="Settings"
+            aria-label="Settings" (click)="active='Settings'"><i class="fas fa-gear"></i></button>
+          <div class="avatar" [attr.aria-label]="staffName">{{staffName.slice(0, 1).toUpperCase() || 'S'}}</div><button
+            class="admin-logout" (click)="logoutAdmin()">Sign out</button>
+        </div>
+      </header>
+
+      @if (active === 'Settings') {
+      <section class="admin-content-workspace">
+        <div class="admin-content-heading">
+          <div>
+            <p class="mono eyebrow">STAFF ACCESS</p>
+            <h2>Authorized users</h2>
+            <p>Only the primary administrator can grant or remove publishing access.</p>
+          </div><span class="admin-content-count">{{users.length}} authorized</span>
+        </div>
+        @if (role === 'admin') {
+        <div class="admin-content-grid">
+          <form class="admin-editor-card" (ngSubmit)="addAuthorizedUser()">
+            <h3><i class="fas fa-user-plus"></i> Add an author</h3>
+            <label>Full name<input [(ngModel)]="userForm.name" name="userName" maxlength="120" required></label>
+            <label>Email address<input [(ngModel)]="userForm.email" name="userEmail" type="email" maxlength="254"
+                required></label>
+            <label>Temporary password<input [(ngModel)]="userForm.password" name="userPassword" type="password"
+                minlength="8" required></label>
+            <button class="admin-submit" type="submit">Authorize user <i class="fas fa-arrow-right"></i></button>
+            @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
+          </form>
+          <section class="admin-list-card">
+            <h3><i class="fas fa-users"></i> Publishing team</h3>
+            @if (users.length) {
+            @for (user of users; track user.id) {
+            <article class="admin-list-item"><span class="admin-list-icon"><i class="fas fa-user"></i></span>
+              <div><b>{{user.name}}</b><small>{{user.email}} · Author</small></div><button
+                title="Remove authorized user" (click)="removeAuthorizedUser(user)"><i
+                  class="fas fa-trash"></i></button>
+            </article>
+            }
+            } @else { <p class="admin-empty">No additional authors authorized yet.</p> }
+          </section>
+        </div>
+              <section class="mpesa-settings-section">
+                <div class="admin-panel-heading"><div><p class="mono eyebrow">PAYMENT GATEWAY</p><h3>M-Pesa STK Push</h3></div><span class="payment-status" [class.paid]="mpesaSettings.configured" [class.pending]="!mpesaSettings.configured">{{mpesaSettings.configured ? 'Configured' : 'Not configured'}}</span></div>
+                <p class="mpesa-settings-copy">Add Daraja sandbox or production credentials. Secrets are encrypted on the server and never returned to this page. Leave secret fields blank to keep previously saved values.</p>
+                @if (!mpesaSettings.encryptionAvailable) { <p class="admin-message error">Before saving keys, set <code>MPESA_CONFIG_ENCRYPTION_KEY</code> on the backend, then restart it. Generate a 32-byte key with <code>openssl rand -base64 32</code>.</p> }
+                @if (mpesaSettings.savedInPortal && !mpesaSettings.decryptable) { <p class="admin-message error">Saved keys cannot be decrypted. Restore the original <code>MPESA_CONFIG_ENCRYPTION_KEY</code>; do not overwrite it or the saved credentials will be unrecoverable.</p> }
+                <form class="mpesa-settings-form" (ngSubmit)="saveMpesaSettings()">
+                  <label>Environment<select [(ngModel)]="mpesaSettingsForm.environment" name="mpesaEnvironment" required><option value="sandbox">Sandbox</option><option value="production">Production</option></select></label>
+                  <label>Business shortcode<input [(ngModel)]="mpesaSettingsForm.shortcode" name="mpesaShortcode" type="text" inputmode="numeric" pattern="[0-9]{5,7}" maxlength="7" autocomplete="off" placeholder="5 to 7 digits"></label>
+                  <label>Consumer key<input [(ngModel)]="mpesaSettingsForm.consumerKey" name="mpesaConsumerKey" type="password" autocomplete="new-password" placeholder="Enter to set or replace"></label>
+                  <label>Consumer secret<input [(ngModel)]="mpesaSettingsForm.consumerSecret" name="mpesaConsumerSecret" type="password" autocomplete="new-password" placeholder="Enter to set or replace"></label>
+                  <label>Passkey<input [(ngModel)]="mpesaSettingsForm.passkey" name="mpesaPasskey" type="password" autocomplete="new-password" placeholder="Enter to set or replace"></label>
+                  <label class="mpesa-callback-field">Public HTTPS callback URL<input [(ngModel)]="mpesaSettingsForm.callbackUrl" name="mpesaCallbackUrl" type="url" required placeholder="https://your-domain/api/payments/mpesa/callback"></label>
+                  <button class="admin-submit" type="submit" [disabled]="mpesaSettingsSaving || !mpesaSettings.encryptionAvailable"><i class="fas" [class.fa-spinner]="mpesaSettingsSaving" [class.fa-key]="!mpesaSettingsSaving"></i>{{mpesaSettingsSaving ? 'Saving securely…' : 'Save M-Pesa settings'}}</button>
+                  @if (mpesaSettingsMessage) { <p class="admin-message">{{mpesaSettingsMessage}}</p> }
+                  @if (mpesaSettingsError) { <p class="admin-message error">{{mpesaSettingsError}}</p> }
+                </form>
+                @if (mpesaSettings.savedInPortal && mpesaSettings.callbackUrl) { <p class="admin-data-note">Saved callback: {{mpesaSettings.callbackUrl}} · {{mpesaSettings.environment}}</p> }
+              </section>
+        } @else {
+        <p class="admin-empty">Author access allows blog and PDF publishing. Only the administrator can manage staff
+          accounts.</p>
+        }
+      </section>
+      } @else if (active === 'Materials') {
+      <section class="admin-content-workspace">
+        <div class="admin-content-heading">
+          <div>
+            <p class="mono eyebrow">PAID DOWNLOADS · KES</p>
+            <h2>Premium materials</h2>
+            <p>Upload a PDF and choose the one-time price. Visitors can preview or download it after M-Pesa confirms
+              payment.</p>
+          </div><span class="admin-content-count">{{materials.length}} published</span>
+        </div>
+        <div class="admin-content-grid">
+          <form class="admin-editor-card" (ngSubmit)="publishMaterial()">
+            <h3><i class="fas fa-file-circle-plus"></i> Add a premium PDF</h3>
+            <label>Material title<input [(ngModel)]="materialForm.title" name="materialTitle" maxlength="120"
+                required></label>
+            <label>Description<textarea [(ngModel)]="materialForm.description" name="materialDescription" rows="3"
+                maxlength="1000" required></textarea></label>
+            <label>Financial track<select [(ngModel)]="materialForm.track" name="materialTrack">
+                <option>Personal Finance</option>
+                <option>Investing Insights</option>
+                <option>Entrepreneurship &amp; Business Growth</option>
+                <option>Student Loans &amp; Financial Aid</option>
+                <option>Career Development</option>
+                <option>Money Mindset &amp; Personal Growth</option>
+                <option>Global Perspectives</option>
+              </select></label>
+            <label>One-time price (KES)<input [(ngModel)]="materialForm.priceKes" name="materialPrice" type="number"
+                min="1" max="1000000" step="1" required></label>
+            <label class="file-picker">PDF file<input type="file" accept="application/pdf,.pdf"
+                (change)="selectPdf($event)" required><span><i class="fas fa-cloud-arrow-up"></i> {{selectedPdf?.name ||
+                'Choose a PDF (max 20 MB)'}}</span></label>
+            <button class="admin-submit" type="submit" [disabled]="!selectedPdf">Publish material <i
+                class="fas fa-arrow-right"></i></button>
+            @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
+          </form>
+          <section class="admin-list-card">
+            <h3><i class="fas fa-layer-group"></i> Published materials</h3>
+            @if (materials.length) {
+            @for (material of materials; track material.id) {
+            <article class="admin-list-item"><span class="admin-list-icon"><i class="fas fa-file-pdf"></i></span>
+              <div><b>{{material.title}}</b><small>{{material.track}} · {{material.createdAt.slice(0, 10)}}</small>
+              </div><strong>KES {{material.priceKes}}</strong><button title="Delete material"
+                (click)="removeMaterial(material)"><i class="fas fa-trash"></i></button>
+            </article>
+            }
+            } @else { <p class="admin-empty">No premium materials published yet.</p> }
+          </section>
+        </div>
+      </section>
+      } @else if (active === 'Articles') {
+      <section class="admin-content-workspace">
+        <div class="admin-content-heading">
+          <div>
+            <p class="mono eyebrow">FREE PUBLIC ARTICLES</p>
+            <h2>Daily financial-track blog</h2>
+            <p>Publish practical financial education that every website visitor can read without paying.</p>
+          </div><span class="admin-content-count">{{posts.length}} published</span>
+        </div>
+        <div class="admin-content-grid">
+          <form class="admin-editor-card" (ngSubmit)="publishPost()">
+            <h3><i class="fas fa-pen-to-square"></i> Write an article</h3>
+            <label>Article title<input [(ngModel)]="blogForm.title" name="blogTitle" maxlength="160" required></label>
+            <label>Financial track<select [(ngModel)]="blogForm.track" name="blogTrack">
+                <option>Personal Finance</option>
+                <option>Investing Insights</option>
+                <option>Innovation &amp; Future Trends</option>
+                <option>Entrepreneurship &amp; Business Growth</option>
+                <option>Student Loans &amp; Financial Aid</option>
+                <option>Career Development</option>
+                <option>Money Mindset &amp; Personal Growth</option>
+                <option>Global Perspectives</option>
+              </select></label>
+            <label>Short summary<textarea [(ngModel)]="blogForm.summary" name="blogSummary" rows="2" maxlength="400"
+                required></textarea></label>
+            <label>Article text<textarea [(ngModel)]="blogForm.body" name="blogBody" rows="8" minlength="40"
+                maxlength="40000" required></textarea></label>
+            <button class="admin-submit" type="submit">Publish free article <i class="fas fa-arrow-right"></i></button>
+            @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
+          </form>
+          <section class="admin-list-card">
+            <h3><i class="fas fa-newspaper"></i> Published articles</h3>
+            @if (posts.length) {
+            @for (post of posts; track post.id) {
+            <article class="admin-list-item"><span class="admin-list-icon blog"><i class="fas fa-newspaper"></i></span>
+              <div><b>{{post.title}}</b><small>{{post.track}} · {{post.publishedAt.slice(0, 10)}}</small></div><button
+                title="Delete article" (click)="removePost(post)"><i class="fas fa-trash"></i></button>
+            </article>
+            }
+            } @else { <p class="admin-empty">No articles published yet.</p> }
+          </section>
+        </div>
+      </section>
+      } @else if (active === 'Daily Bulletins') {
+      <section class="admin-content-workspace">
+        <div class="admin-content-heading">
+          <div>
+            <p class="mono eyebrow">DAILY FINANCIAL UPDATES</p>
+            <h2>Daily bulletins</h2>
+            <p>Share concise updates and practical money guidance with every visitor.</p>
+          </div><span class="admin-content-count">{{bulletins.length}} published</span>
+        </div>
+        <div class="admin-content-grid">
+          <form class="admin-editor-card" (ngSubmit)="publishBulletin()">
+            <h3><i class="fas fa-bullhorn"></i> Write a bulletin</h3>
+            <label>Bulletin title<input [(ngModel)]="bulletinForm.title" name="bulletinTitle" maxlength="160"
+                required></label>
+            <label>Short summary<textarea [(ngModel)]="bulletinForm.summary" name="bulletinSummary" rows="2"
+                maxlength="400" required></textarea></label>
+            <label>Bulletin text<textarea [(ngModel)]="bulletinForm.body" name="bulletinBody" rows="8" minlength="20"
+                maxlength="10000" required></textarea></label>
+            <button class="admin-submit" type="submit">Publish daily bulletin <i
+                class="fas fa-arrow-right"></i></button>
+            @if (contentMessage) { <p class="admin-message">{{contentMessage}}</p> }
+          </form>
+          <section class="admin-list-card">
+            <h3><i class="fas fa-bullhorn"></i> Published bulletins</h3>
+            @if (bulletins.length) {
+            @for (bulletin of bulletins; track bulletin.id) {
+            <article class="admin-list-item"><span class="admin-list-icon"><i class="fas fa-bullhorn"></i></span>
+              <div><b>{{bulletin.title}}</b><small>{{bulletin.publishedAt.slice(0, 10)}}</small></div><button
+                title="Delete bulletin" (click)="removeBulletin(bulletin)"><i class="fas fa-trash"></i></button>
+            </article>
+            }
+            } @else { <p class="admin-empty">No daily bulletins published yet.</p> }
+          </section>
+        </div>
+      </section>
+      } @else if (active === 'Overview') {
+      <section class="admin-content-workspace">
+        <div class="admin-view-heading">
+          <div>
+            <p class="mono eyebrow">LIVE WORKSPACE</p>
+            <h2>Business at a glance</h2>
+            <p>Current holdings, publishing activity, and confirmed M-Pesa sales.</p>
+          </div><button class="admin-quiet-button" (click)="refreshMarkets()" [disabled]="marketLoading"><i
+              class="fas fa-rotate" [class.fa-spin]="marketLoading"></i> Refresh quotes</button>
+        </div>
+        <div class="metric-grid admin-workspace-metrics">
+          <article>
+            <p>Portfolio value</p>
+            <h2>{{formatKes(portfolioMarketValueKes)}}</h2><span class="gain">{{portfolio.length}} tracked
+              holdings</span>
+          </article>
+          <article>
+            <p>Portfolio return</p>
+            <h2>{{formatKes(portfolioReturnKes)}}</h2><span [class.gain]="portfolioReturnKes >= 0"
+              [class.loss]="portfolioReturnKes < 0">{{formatPercent(portfolioReturnPercent)}} vs. recorded cost</span>
+          </article>
+          <article>
+            <p>Published resources</p>
+            <h2>{{materials.length + posts.length + bulletins.length}}</h2><span class="gain">{{materials.length}} PDFs
+              · {{posts.length}} articles · {{bulletins.length}} bulletins</span>
+          </article>
+          @if (role === 'admin') { <article>
+            <p>M-Pesa revenue</p>
+            <h2>{{formatKes(paymentSummary.revenueKes)}}</h2><span class="gain">{{paymentSummary.paid}} confirmed
+              payments</span>
+          </article> }
+        </div>
+        <div class="admin-dashboard-grid">
+          <section class="admin-list-card">
+            <div class="admin-panel-heading">
+              <div>
+                <p class="mono eyebrow">PORTFOLIO</p>
+                <h3>Holdings snapshot</h3>
+              </div><button class="admin-quiet-button" (click)="active='Portfolio'">Manage holdings <i
+                  class="fas fa-arrow-right"></i></button>
+            </div>
+            @if (portfolio.length) {
+            @for (position of portfolio.slice(0, 5); track position.id) {
+            <article class="admin-list-item"><span class="admin-list-icon"><i class="fas fa-chart-line"></i></span>
+              <div><b>{{position.name}}</b><small>{{position.symbol}} · {{position.units}} units</small></div>
+              <strong>{{positionValueKes(position) === null ? 'Quote unavailable' :
+                formatKes(positionValueKes(position)!)}}</strong>
+            </article>
+            }
+            } @else { <p class="admin-empty">No holdings recorded. Add positions to start tracking current values.</p> }
+          </section>
+          <section class="admin-list-card">
+            <div class="admin-panel-heading">
+              <div>
+                <p class="mono eyebrow">MARKETS</p>
+                <h3>Latest quotes</h3>
+              </div><button class="admin-quiet-button" (click)="active='Markets'">Open markets <i
+                  class="fas fa-arrow-right"></i></button>
+            </div>
+            @for (quote of marketQuotes.slice(0, 4); track quote.symbol) {
+            <article class="admin-list-item"><span class="admin-list-icon"><i class="fas fa-arrow-trend-up"></i></span>
+              <div><b>{{quote.name}}</b><small>{{quote.symbol}}</small></div><strong>{{formatQuote(quote)}} <span
+                  [class.positive]="quote.changePercent >= 0"
+                  [class.negative]="quote.changePercent < 0">{{formatPercent(quote.changePercent)}}</span></strong>
+            </article>
+            }
+            @if (marketError) { <p class="admin-message error">{{marketError}}</p> }
+          </section>
+        </div>
+        @if (role === 'admin') {
+        <section class="admin-summary-strip">
+          <div>
+            <p class="mono eyebrow">M-PESA CHECKOUT</p><b>{{paymentSummary.pending}} awaiting
+              confirmation</b><span>{{paymentSummary.failed}} failed · {{paymentSummary.total}} total attempts</span>
+          </div><button class="admin-quiet-button" (click)="active='Payments'">Review payments <i
+              class="fas fa-arrow-right"></i></button>
+        </section>
+        }
+      </section>
+      } @else if (active === 'Markets') {
+      <section class="admin-content-workspace">
+        <div class="admin-view-heading">
+          <div>
+            <p class="mono eyebrow">DELAYED MARKET DATA</p>
+            <h2>Markets</h2>
+            <p>Indicative quotes from Yahoo Finance. Data availability and delay depend on the exchange and provider.
+            </p>
+          </div><button class="admin-quiet-button" (click)="refreshMarkets()" [disabled]="marketLoading"><i
+              class="fas fa-rotate" [class.fa-spin]="marketLoading"></i> Refresh</button>
+        </div>
+        @if (marketStale) { <p class="admin-message">Showing the last successful quote snapshot because the provider is
+          currently unavailable.</p> }
+        @if (marketError) { <p class="admin-message error">{{marketError}}</p> }
+        @if (marketFetchedAt) { <p class="admin-data-note">Last updated {{marketFetchedAt.replace('T', ' ').slice(0,
+          16)}} UTC · Quotes are informational, not investment advice.</p> }
+        <div class="admin-table-wrap">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Instrument</th>
+                <th>Category</th>
+                <th>Last price</th>
+                <th>Change</th>
+                <th>Market time</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (quote of marketQuotes; track quote.symbol) {
+              <tr>
+                <td><strong>{{quote.name}}</strong><small>{{quote.symbol}}</small></td>
+                <td>{{quote.category}}</td>
+                <td>{{formatQuote(quote)}}</td>
+                <td [class.positive]="quote.changePercent >= 0" [class.negative]="quote.changePercent < 0">
+                  {{formatQuote({ ...quote, price: quote.change })}} · {{formatPercent(quote.changePercent)}}</td>
+                <td>{{quote.marketTime ? quote.marketTime.replace('T', ' ').slice(0, 16) : 'Unavailable'}}</td>
+              </tr>
+              } @empty {
+              <tr>
+                <td colspan="5" class="admin-table-empty">{{marketLoading ? 'Loading market quotes…' : 'No quotes
+                  available. Refresh to retry.'}}</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (marketUnavailable.length) { <p class="admin-data-note">Quotes unavailable for: {{marketUnavailable.join(',
+          ')}}</p> }
+      </section>
+      } @else if (active === 'Portfolio') {
+      <section class="admin-content-workspace">
+        <div class="admin-view-heading">
+          <div>
+            <p class="mono eyebrow">STAFF-MANAGED HOLDINGS · KES</p>
+            <h2>Portfolio</h2>
+            <p>Record holdings and original cost in KES. Current values use the delayed quote feed and current USD/KES
+              conversion.</p>
+          </div><button class="admin-quiet-button" (click)="exportPortfolioCsv()"><i class="fas fa-download"></i> Export
+            CSV</button>
+        </div>
+        <div class="metric-grid admin-workspace-metrics">
+          <article>
+            <p>Market value</p>
+            <h2>{{formatKes(portfolioMarketValueKes)}}</h2><span class="gain">{{portfolio.length}} positions</span>
+          </article>
+          <article>
+            <p>Recorded cost basis</p>
+            <h2>{{formatKes(portfolioCostBasisKes)}}</h2><span class="gain">KES at entry</span>
+          </article>
+          <article>
+            <p>Unrealized return</p>
+            <h2>{{formatKes(portfolioReturnKes)}}</h2><span [class.gain]="portfolioReturnKes >= 0"
+              [class.loss]="portfolioReturnKes < 0">{{formatPercent(portfolioReturnPercent)}}</span>
+          </article>
+        </div>
+        <div class="admin-content-grid">
+          <form class="admin-editor-card" (ngSubmit)="savePortfolioPosition()">
+            <h3><i class="fas fa-circle-plus"></i> {{holdingForm.id ? 'Edit holding' : 'Add holding'}}</h3>
+            <label>Holding name<input [(ngModel)]="holdingForm.name" name="holdingName" maxlength="120"
+                required></label>
+            <label>Market instrument<select [(ngModel)]="holdingForm.symbol" name="holdingSymbol"
+                (ngModelChange)="portfolioInstrumentChanged()" required>@for (instrument of marketInstruments; track
+                instrument.symbol) { @if (instrument.portfolioEligible) { <option [value]="instrument.symbol">
+                  {{instrument.name}} ({{instrument.symbol}})</option> } }</select></label>
+            <label>Asset class<input [value]="holdingForm.assetClass" readonly></label>
+            <label>Units held<input [(ngModel)]="holdingForm.units" name="holdingUnits" type="number" min="0.000001"
+                step="any" required></label>
+            <label>Total cost basis (KES)<input [(ngModel)]="holdingForm.costBasisKes" name="holdingCost" type="number"
+                min="1" step="0.01" required></label>
+            <button class="admin-submit" type="submit">{{holdingForm.id ? 'Save changes' : 'Add holding'}} <i
+                class="fas fa-arrow-right"></i></button>
+            @if (holdingForm.id) { <button class="admin-quiet-button admin-form-cancel" type="button"
+              (click)="clearHoldingForm()">Cancel edit</button> }
+            @if (portfolioMessage) { <p class="admin-message">{{portfolioMessage}}</p> }
+            @if (portfolioError) { <p class="admin-message error">{{portfolioError}}</p> }
+          </form>
+          <section class="admin-list-card">
+            <div class="admin-panel-heading">
+              <h3><i class="fas fa-layer-group"></i> Recorded holdings</h3><span
+                class="admin-content-count">{{portfolio.length}} positions</span>
+            </div>
+            @if (portfolio.length) { <div class="admin-table-wrap">
+              <table class="admin-data-table">
+                <thead>
+                  <tr>
+                    <th>Holding</th>
+                    <th>Units</th>
+                    <th>Market value</th>
+                    <th>Return</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (position of portfolio; track position.id) {
+                  <tr>
+                    <td><strong>{{position.name}}</strong><small>{{position.symbol}} · {{position.assetClass}}</small>
+                    </td>
+                    <td>{{position.units}}</td>
+                    <td>{{positionValueKes(position) === null ? 'Quote unavailable' :
+                      formatKes(positionValueKes(position)!)}}</td>
+                    <td
+                      [class.positive]="(positionValueKes(position) ?? position.costBasisKes) >= position.costBasisKes"
+                      [class.negative]="(positionValueKes(position) ?? position.costBasisKes) < position.costBasisKes">
+                      {{positionValueKes(position) === null ? '—' : formatKes(positionValueKes(position)! -
+                      position.costBasisKes)}}</td>
+                    <td><button class="table-action" title="Edit holding" (click)="editPortfolioPosition(position)"><i
+                          class="fas fa-pen"></i></button><button class="table-action danger" title="Remove holding"
+                        (click)="deletePortfolioPosition(position)"><i class="fas fa-trash"></i></button></td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div> } @else { <p class="admin-empty">No holdings yet. Add an instrument to begin tracking this portfolio.
+            </p> }
+          </section>
+        </div>
+      </section>
+      } @else if (active === 'Analytics') {
+      <section class="admin-content-workspace">
+        <div class="admin-view-heading">
+          <div>
+            <p class="mono eyebrow">PORTFOLIO ANALYSIS</p>
+            <h2>Analytics</h2>
+            <p>Live valuation and allocation calculated from recorded holdings and available market quotes.</p>
+          </div><button class="admin-quiet-button" (click)="active='Portfolio'">Manage portfolio <i
+              class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="metric-grid admin-workspace-metrics">
+          <article>
+            <p>Market value</p>
+            <h2>{{formatKes(portfolioMarketValueKes)}}</h2><span class="gain">Current quote × units × USD/KES</span>
+          </article>
+          <article>
+            <p>Cost basis</p>
+            <h2>{{formatKes(portfolioCostBasisKes)}}</h2><span class="gain">Recorded at entry in KES</span>
+          </article>
+          <article>
+            <p>Unrealized return</p>
+            <h2>{{formatKes(portfolioReturnKes)}}</h2><span [class.gain]="portfolioReturnKes >= 0"
+              [class.loss]="portfolioReturnKes < 0">{{formatPercent(portfolioReturnPercent)}}</span>
+          </article>
+        </div>
+        <div class="admin-dashboard-grid">
+          <section class="admin-list-card">
+            <p class="mono eyebrow">ALLOCATION</p>
+            <h3>By asset class</h3>
+            @if (allocationRows.length) { @for (row of allocationRows; track row.name) { <div class="allocation-row">
+              <div><span>{{row.name}}</span><b>{{formatKes(row.value)}} · {{row.share.toFixed(1)}}%</b></div>
+              <div class="allocation-track"><span [style.width.%]="row.share"></span></div>
+            </div> } }
+            @else { <p class="admin-empty">Add holdings to calculate portfolio allocation.</p> }
+          </section>
+          <section class="admin-list-card">
+            <p class="mono eyebrow">METHODOLOGY</p>
+            <h3>Valuation notes</h3>
+            <p class="admin-report-copy">Positions are manually recorded. Market value uses the latest available quote
+              and current USD/KES rate; cost basis is the KES amount entered by staff. Returns are indicative and
+              exclude fees, taxes, and FX movement since purchase.</p>
+            <p class="admin-data-note">{{marketStale ? 'Quote cache is stale.' : 'Quote cache refreshes every 60
+              seconds.'}} No historical performance series is available yet.</p>
+          </section>
+        </div>
+      </section>
+      } @else if (active === 'Reports') {
+      <section class="admin-content-workspace">
+        <div class="admin-view-heading">
+          <div>
+            <p class="mono eyebrow">DATA EXPORTS</p>
+            <h2>Reports</h2>
+            <p>Download current operational records for reconciliation and offline analysis.</p>
+          </div>
+        </div>
+        <div class="admin-report-grid">
+          <article class="admin-report-card"><span class="admin-list-icon"><i class="fas fa-wallet"></i></span>
+            <div>
+              <p class="mono eyebrow">PORTFOLIO</p>
+              <h3>Holdings report</h3>
+              <p>{{portfolio.length}} positions · KES cost basis and latest available quote valuation.</p>
+            </div><button class="admin-quiet-button" (click)="exportPortfolioCsv()"><i class="fas fa-download"></i>
+              Download CSV</button>
+          </article>
+          <article class="admin-report-card"><span class="admin-list-icon blog"><i
+                class="fas fa-layer-group"></i></span>
+            <div>
+              <p class="mono eyebrow">PUBLISHED CONTENT</p>
+              <h3>Content inventory</h3>
+              <p>{{materials.length + posts.length + bulletins.length}} published records across PDFs, articles, and
+                bulletins.</p>
+            </div><button class="admin-quiet-button" (click)="exportContentCsv()"><i class="fas fa-download"></i>
+              Download CSV</button>
+          </article>
+          @if (role === 'admin') { <article class="admin-report-card"><span class="admin-list-icon"><i
+                class="fas fa-money-bill-transfer"></i></span>
+            <div>
+              <p class="mono eyebrow">M-PESA</p>
+              <h3>Payment reconciliation</h3>
+              <p>{{paymentSummary.paid}} paid · {{formatKes(paymentSummary.revenueKes)}} confirmed revenue.</p>
+            </div><button class="admin-quiet-button" (click)="exportPaymentsCsv()"><i class="fas fa-download"></i>
+              Download CSV</button>
+          </article> }
+        </div>
+      </section>
+      } @else if (active === 'Payments') {
+      <section class="admin-content-workspace">
+        <div class="admin-view-heading">
+          <div>
+            <p class="mono eyebrow">M-PESA STK PUSH</p>
+            <h2>Payments</h2>
+            <p>Payment attempts for premium PDF purchases. Customer contact information is not displayed here.</p>
+          </div>
+          <div class="admin-view-actions"><button class="admin-quiet-button" (click)="refreshPayments()"
+              [disabled]="role !== 'admin' || paymentsLoading"><i class="fas fa-rotate"
+                [class.fa-spin]="paymentsLoading"></i> Refresh</button><button class="admin-quiet-button"
+              (click)="exportPaymentsCsv()" [disabled]="role !== 'admin'"><i class="fas fa-download"></i> Export
+              CSV</button></div>
+        </div>
+        @if (role !== 'admin') { <p class="admin-empty-state">Payment reporting is restricted to administrators.</p> }
+        @else {
+        @if (!mpesaCheckoutConfigured) { <p class="admin-message error">M-Pesa checkout is not configured. Add the
+          Daraja credentials and a publicly reachable HTTPS callback URL to the backend environment.</p> }
+        <div class="metric-grid admin-workspace-metrics">
+          <article>
+            <p>Confirmed revenue</p>
+            <h2>{{formatKes(paymentSummary.revenueKes)}}</h2><span class="gain">{{paymentSummary.paid}} paid</span>
+          </article>
+          <article>
+            <p>Pending</p>
+            <h2>{{paymentSummary.pending}}</h2><span class="gain">Awaiting confirmation</span>
+          </article>
+          <article>
+            <p>Failed</p>
+            <h2>{{paymentSummary.failed}}</h2><span class="loss">{{paymentSummary.total}} total attempts</span>
+          </article>
+        </div>
+        @if (paymentsError) { <p class="admin-message error">{{paymentsError}}</p> }
+        <section class="admin-list-card">
+          <div class="admin-panel-heading">
+            <h3>Transaction history</h3><span class="admin-content-count">{{paymentSummary.total}} records</span>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Material</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>M-Pesa receipt</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (payment of payments; track payment.id) { <tr>
+                  <td>{{payment.createdAt.slice(0, 16).replace('T', ' ')}}</td>
+                  <td>{{payment.materialTitle}}</td>
+                  <td>{{formatKes(payment.amountKes)}}</td>
+                  <td><span class="payment-status" [class.paid]="payment.status === 'paid'"
+                      [class.pending]="payment.status === 'pending'"
+                      [class.failed]="payment.status === 'failed'">{{payment.status}}</span></td>
+                  <td>{{payment.receiptNumber || '—'}}</td>
+                </tr> }
+                @empty { <tr>
+                  <td colspan="5" class="admin-table-empty">{{paymentsLoading ? 'Loading payment records…' : 'No M-Pesa
+                    payment attempts yet.'}}</td>
+                </tr> }
+              </tbody>
+            </table>
+          </div>
+        </section>
+        }
+      </section>
+      } @else {
+      <section class="admin-content-workspace">
+        <p class="admin-empty-state">This workspace is not available.</p>
+      </section>
+      }
+    </main>
+  </div>
   }
 </div>

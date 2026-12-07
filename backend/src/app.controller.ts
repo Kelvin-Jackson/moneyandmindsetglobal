@@ -8,8 +8,10 @@ import {
   Logger,
   NotFoundException,
   OnModuleInit,
+  Patch,
   Param,
   Post,
+  Put,
   Query,
   Req,
   Res,
@@ -27,8 +29,9 @@ import { extname, join } from 'node:path';
 import { AdminAuthGuard, getAdminSession } from './admin-auth.guard.js';
 import { AdminAuthService } from './admin-auth.service.js';
 import { AppService } from './app.service.js';
-import { BlogPost, ContentStoreService, MaterialPurchase, PremiumMaterial } from './content-store.service.js';
+import { BlogPost, ContentStoreService, DailyBulletin, MaterialPurchase, PortfolioPosition, PremiumMaterial } from './content-store.service.js';
 import { MpesaService } from './mpesa.service.js';
+import { MarketDataService } from './market-data.service.js';
 
 const pdfUpload = FileInterceptor('file', {
   storage: memoryStorage(),
@@ -52,7 +55,8 @@ export class AppController implements OnModuleInit {
     private readonly content: ContentStoreService,
     private readonly auth: AdminAuthService,
     private readonly mpesa: MpesaService,
-  ) {}
+    private readonly marketData: MarketDataService,
+  ) { }
 
   async onModuleInit() {
     await mkdir(this.uploadDirectory, { recursive: true });
@@ -61,6 +65,107 @@ export class AppController implements OnModuleInit {
   @Get()
   getHello(): string {
     return this.appService.getHello();
+  }
+
+  @Get('admin/markets')
+  @UseGuards(AdminAuthGuard)
+  async adminMarkets() {
+    const snapshot = await this.marketData.getSnapshot();
+    return { success: true, ...snapshot, instruments: this.marketData.getInstruments() };
+  }
+
+  @Get('admin/portfolio')
+  @UseGuards(AdminAuthGuard)
+  adminPortfolio() {
+    return { success: true, data: this.content.data.portfolio };
+  }
+
+  @Post('admin/portfolio')
+  @UseGuards(AdminAuthGuard)
+  async createPortfolioPosition(@Body() body: Record<string, unknown>) {
+    const values = this.portfolioInput(body);
+    const now = new Date().toISOString();
+    const position: PortfolioPosition = { id: randomUUID(), ...values, createdAt: now, updatedAt: now };
+    this.content.data.portfolio.unshift(position);
+    try {
+      await this.content.save();
+    } catch (error) {
+      this.content.data.portfolio = this.content.data.portfolio.filter((entry) => entry.id !== position.id);
+      throw error;
+    }
+    return { success: true, data: position };
+  }
+
+  @Patch('admin/portfolio/:id')
+  @UseGuards(AdminAuthGuard)
+  async updatePortfolioPosition(@Param('id') id: string, @Body() body: Record<string, unknown>) {
+    const position = this.content.data.portfolio.find((entry) => entry.id === id);
+    if (!position) throw new NotFoundException('Portfolio position not found.');
+    const previous = { ...position };
+    Object.assign(position, this.portfolioInput(body), { updatedAt: new Date().toISOString() });
+    try {
+      await this.content.save();
+    } catch (error) {
+      Object.assign(position, previous);
+      throw error;
+    }
+    return { success: true, data: position };
+  }
+
+  @Delete('admin/portfolio/:id')
+  @UseGuards(AdminAuthGuard)
+  async deletePortfolioPosition(@Param('id') id: string) {
+    const previous = this.content.data.portfolio;
+    this.content.data.portfolio = previous.filter((entry) => entry.id !== id);
+    if (this.content.data.portfolio.length === previous.length) throw new NotFoundException('Portfolio position not found.');
+    try {
+      await this.content.save();
+    } catch (error) {
+      this.content.data.portfolio = previous;
+      throw error;
+    }
+    return { success: true };
+  }
+
+  @Get('admin/payments')
+  @UseGuards(AdminAuthGuard)
+  adminPayments(@Req() request: Request) {
+    this.requireAdmin(request);
+    const payments = [...this.content.data.purchases].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const data = payments.map((purchase) => ({
+      id: purchase.id,
+      materialTitle: this.content.data.materials.find((material) => material.id === purchase.materialId)?.title ?? 'Removed material',
+      amountKes: purchase.amountKes,
+      status: purchase.status,
+      receiptNumber: purchase.receiptNumber,
+      createdAt: purchase.createdAt,
+    }));
+    return {
+      success: true,
+      checkoutConfigured: this.mpesa.isConfigured(),
+      summary: {
+        total: data.length,
+        paid: data.filter((entry) => entry.status === 'paid').length,
+        pending: data.filter((entry) => entry.status === 'pending').length,
+        failed: data.filter((entry) => entry.status === 'failed').length,
+        revenueKes: data.filter((entry) => entry.status === 'paid').reduce((total, entry) => total + entry.amountKes, 0),
+      },
+      data,
+    };
+  }
+
+  @Get('admin/mpesa/settings')
+  @UseGuards(AdminAuthGuard)
+  adminMpesaSettings(@Req() request: Request) {
+    this.requireAdmin(request);
+    return { success: true, data: this.mpesa.getSettingsStatus() };
+  }
+
+  @Put('admin/mpesa/settings')
+  @UseGuards(AdminAuthGuard)
+  async updateAdminMpesaSettings(@Req() request: Request, @Body() body: Record<string, unknown>) {
+    this.requireAdmin(request);
+    return { success: true, data: await this.mpesa.updateSettings(body) };
   }
 
   @Post('assessments')
@@ -97,11 +202,11 @@ export class AppController implements OnModuleInit {
   }
 
   @Post('admin/login')
-  adminLogin(
+  async adminLogin(
     @Body() body: { email?: string; password?: string },
     @Res({ passthrough: true }) response: Response,
   ) {
-    const principal = body.email && body.password ? this.auth.verifyCredentials(body.email, body.password) : undefined;
+    const principal = body.email && body.password ? await this.auth.verifyCredentials(body.email, body.password) : undefined;
     if (!principal) {
       throw new UnauthorizedException('Invalid admin credentials.');
     }
@@ -119,9 +224,9 @@ export class AppController implements OnModuleInit {
 
   @Get('admin/users')
   @UseGuards(AdminAuthGuard)
-  listAdminUsers(@Req() request: Request) {
+  async listAdminUsers(@Req() request: Request) {
     this.requireAdmin(request);
-    return { success: true, data: this.auth.listUsers() };
+    return { success: true, data: await this.auth.listUsers() };
   }
 
   @Post('admin/users')
@@ -372,9 +477,68 @@ export class AppController implements OnModuleInit {
     return { success: true };
   }
 
+  @Get('bulletins')
+  listBulletins() {
+    return { success: true, data: this.content.data.bulletins };
+  }
+
+  @Get('admin/bulletins')
+  @UseGuards(AdminAuthGuard)
+  listAdminBulletins() {
+    return { success: true, data: this.content.data.bulletins };
+  }
+
+  @Post('admin/bulletins')
+  @UseGuards(AdminAuthGuard)
+  async createBulletin(@Body() body: { title?: string; summary?: string; body?: string }) {
+    const bulletin: DailyBulletin = {
+      id: randomUUID(),
+      title: this.requiredText(body.title, 'Title', 160),
+      summary: this.requiredText(body.summary, 'Summary', 400),
+      body: this.requiredText(body.body, 'Bulletin', 10_000),
+      publishedAt: new Date().toISOString(),
+    };
+    this.content.data.bulletins.unshift(bulletin);
+    try {
+      await this.content.save();
+    } catch (error) {
+      this.content.data.bulletins = this.content.data.bulletins.filter((entry) => entry.id !== bulletin.id);
+      throw error;
+    }
+    return { success: true, data: bulletin };
+  }
+
+  @Delete('admin/bulletins/:id')
+  @UseGuards(AdminAuthGuard)
+  async deleteBulletin(@Param('id') id: string) {
+    const previousLength = this.content.data.bulletins.length;
+    this.content.data.bulletins = this.content.data.bulletins.filter((bulletin) => bulletin.id !== id);
+    if (this.content.data.bulletins.length === previousLength) throw new NotFoundException('Bulletin not found.');
+    await this.content.save();
+    return { success: true };
+  }
+
   private requireAdmin(request: Request) {
     const principal = this.auth.getSessionPrincipal(getAdminSession(request));
     if (principal?.role !== 'admin') throw new ForbiddenException('Only the administrator can manage authorized users.');
+  }
+
+  private portfolioInput(body: Record<string, unknown>): Omit<PortfolioPosition, 'id' | 'createdAt' | 'updatedAt'> {
+    const name = this.requiredText(body.name, 'Name', 120);
+    const symbol = this.requiredText(body.symbol, 'Symbol', 24).toUpperCase();
+    const instrument = this.marketData.getInstruments().find((entry) => entry.symbol === symbol && entry.portfolioEligible);
+    if (!instrument) throw new BadRequestException('Choose a supported portfolio instrument.');
+    if (body.assetClass !== instrument.category) throw new BadRequestException('Asset class must match the selected instrument.');
+
+    const units = Number(body.units);
+    const costBasisKes = Number(body.costBasisKes);
+    if (!Number.isFinite(units) || units <= 0 || units > 1_000_000_000) {
+      throw new BadRequestException('Units must be a positive number.');
+    }
+    if (!Number.isFinite(costBasisKes) || costBasisKes <= 0 || costBasisKes > 1_000_000_000_000) {
+      throw new BadRequestException('Cost basis must be a positive amount in KES.');
+    }
+    return { name, symbol, assetClass: instrument.category as PortfolioPosition['assetClass'], units, costBasisKes };
   }
 
   private async verifyAndCompletePurchase(purchase: MaterialPurchase) {

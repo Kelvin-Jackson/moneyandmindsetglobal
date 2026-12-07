@@ -22,6 +22,14 @@ export interface BlogPost {
   publishedAt: string;
 }
 
+export interface DailyBulletin {
+  id: string;
+  title: string;
+  summary: string;
+  body: string;
+  publishedAt: string;
+}
+
 export interface MaterialPurchase {
   id: string;
   materialId: string;
@@ -37,10 +45,30 @@ export interface MaterialPurchase {
   createdAt: string;
 }
 
+export interface PortfolioPosition {
+  id: string;
+  name: string;
+  symbol: string;
+  assetClass: 'Equity' | 'Fixed income' | 'Commodity' | 'Digital asset';
+  units: number;
+  costBasisKes: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EncryptedMpesaSettings {
+  iv: string;
+  authTag: string;
+  ciphertext: string;
+}
+
 interface ContentData {
   materials: PremiumMaterial[];
   posts: BlogPost[];
+  bulletins: DailyBulletin[];
   purchases: MaterialPurchase[];
+  portfolio: PortfolioPosition[];
+  mpesaSettings?: EncryptedMpesaSettings;
 }
 
 @Injectable()
@@ -49,7 +77,7 @@ export class ContentStoreService implements OnModuleInit {
   private readonly directory = process.env.DATA_DIR || join(process.cwd(), 'data');
   private readonly filePath = join(this.directory, 'site-content.json');
   private writeQueue: Promise<void> = Promise.resolve();
-  readonly data: ContentData = { materials: [], posts: [], purchases: [] };
+  readonly data: ContentData = { materials: [], posts: [], bulletins: [], purchases: [], portfolio: [] };
 
   async onModuleInit() {
     await mkdir(this.directory, { recursive: true });
@@ -57,7 +85,10 @@ export class ContentStoreService implements OnModuleInit {
       const saved = JSON.parse(await readFile(this.filePath, 'utf8')) as Partial<ContentData>;
       this.data.materials = saved.materials ?? [];
       this.data.posts = saved.posts ?? [];
+      this.data.bulletins = saved.bulletins ?? [];
       this.data.purchases = saved.purchases ?? [];
+      this.data.portfolio = saved.portfolio ?? [];
+      this.data.mpesaSettings = saved.mpesaSettings;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
       this.logger.error('Could not load persisted content.', error);

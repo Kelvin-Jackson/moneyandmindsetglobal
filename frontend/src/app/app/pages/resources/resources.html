@@ -14,8 +14,23 @@
       <div class="resource-grid">
         <article class="subpage-card resource-card"><span class="subpage-icon"><i class="fas fa-book-open"></i></span><span class="section-eyebrow">READ &amp; PRACTICE</span><h3>Financial Guides</h3><p>Comprehensive guides covering personal finance, investing, and wealth building strategies.</p><ul><li><i class="fas fa-file-pdf"></i>Beginner's Guide to Investing</li><li><i class="fas fa-file-pdf"></i>Personal Budgeting Workbook</li><li><i class="fas fa-file-pdf"></i>Debt Management Strategies</li></ul><button class="subpage-action">Download All Guides <i class="fas fa-arrow-down"></i></button></article>
         <article class="subpage-card resource-card"><span class="subpage-icon"><i class="fas fa-circle-play"></i></span><span class="section-eyebrow">WATCH &amp; LEARN</span><h3>Video Courses</h3><p>Step-by-step video courses on financial topics from basic budgeting to advanced investing.</p><ul><li><i class="fas fa-play-circle"></i>Money Mindset Mastery</li><li><i class="fas fa-play-circle"></i>Investment Fundamentals</li><li><i class="fas fa-play-circle"></i>Entrepreneurship 101</li></ul><button class="subpage-action">Access Courses <i class="fas fa-arrow-right"></i></button></article>
-        <article class="subpage-card resource-card"><span class="subpage-icon"><i class="fas fa-calculator"></i></span><span class="section-eyebrow">PLAN &amp; TRACK</span><h3>Financial Tools</h3><p>Interactive calculators and worksheets to help you plan and track your financial progress.</p><ul><li><i class="fas fa-calculator"></i>Retirement Calculator</li><li><i class="fas fa-calculator"></i>Investment Return Calculator</li><li><i class="fas fa-calculator"></i>Debt Payoff Planner</li></ul><button class="subpage-action">Use Tools <i class="fas fa-arrow-right"></i></button></article>
+        <article class="subpage-card resource-card calculator-card"><span class="subpage-icon"><i class="fas fa-calculator"></i></span><span class="section-eyebrow">PLAN &amp; TRACK</span><h3>Investment Growth Calculator</h3><p>Estimate how regular savings may grow over time with compounding.</p><div class="calculator-fields"><label>Starting amount (KES)<input [(ngModel)]="calculator.startingBalance" name="startingBalance" type="number" min="0" max="1000000000"></label><label>Monthly contribution (KES)<input [(ngModel)]="calculator.monthlyContribution" name="monthlyContribution" type="number" min="0" max="100000000"></label><label>Annual return (%)<input [(ngModel)]="calculator.annualReturn" name="annualReturn" type="number" min="0" max="100" step="0.1"></label><label>Years<input [(ngModel)]="calculator.years" name="investmentYears" type="number" min="1" max="60" step="1"></label></div><div class="calculator-result"><span>Estimated future value</span>@if (projectedBalance !== null) { <strong>{{projectedBalance | currency:'KES':'symbol':'1.0-0'}}</strong> } @else { <strong>Enter valid values</strong> }</div><small class="calculator-disclaimer">Illustration only; assumes monthly compounding and end-of-month contributions. Excludes fees, taxes, and inflation.</small></article>
       </div>
+    </div>
+  </section>
+  <section class="bulletins-section">
+    <div class="container mx-auto px-4">
+      <div class="subpage-section-heading"><span class="section-eyebrow">TODAY'S MONEY NOTES</span><h2>Daily Bulletins</h2></div>
+      @if (bulletinError) { <p class="catalog-notice">{{bulletinError}}</p> }
+      @if (bulletins.length) {
+        <div class="bulletin-grid">
+          @for (bulletin of bulletins; track bulletin.id) {
+            <article class="bulletin-card"><span class="section-eyebrow">{{bulletin.publishedAt.slice(0, 10)}}</span><h3>{{bulletin.title}}</h3><p class="bulletin-summary">{{bulletin.summary}}</p><p class="bulletin-body">{{bulletin.body}}</p></article>
+          }
+        </div>
+      } @else if (!bulletinError) {
+        <p class="catalog-empty">Daily financial updates will appear here soon.</p>
+      }
     </div>
   </section>
   <section id="articles" class="articles-section">

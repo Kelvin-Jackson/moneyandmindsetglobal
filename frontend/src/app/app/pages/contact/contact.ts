@@ -5,6 +5,7 @@ import { ApiService } from '../../api';
 @Component({
   imports: [FormsModule],
   selector: 'app-contact',
+  styleUrl: './contact.scss',
   templateUrl: './contact.html',
 })
 export class Contact {

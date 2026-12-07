@@ -3,7 +3,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppModule } from './app.module.js';
 
-const envFile = join(process.cwd(), '.env');
+const localEnvFile = join(process.cwd(), '.env');
+const rootEnvFile = join(process.cwd(), '..', '.env');
+const envFile = existsSync(localEnvFile) ? localEnvFile : rootEnvFile;
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 async function bootstrap() {

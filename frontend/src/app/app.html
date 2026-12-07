@@ -15,7 +15,7 @@
         <a routerLink="/contact" routerLinkActive="text-primary font-bold" class="text-gray-600 hover:text-primary font-medium">Contact</a>
       </div>
       <div class="hidden md:flex items-center space-x-4">
-        <button (click)="openLogin()" class="text-gray-600 hover:text-primary font-medium press">Login</button>
+        <button (click)="openLogin()" class="text-gray-600 hover:text-primary font-medium press">Staff Portal</button>
         <button (click)="openConsultation()" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition">Talk to an Expert</button>
       </div>
       <button class="md:hidden text-gray-600" (click)="mobileMenu = !mobileMenu"><i class="fas fa-bars text-xl"></i></button>
@@ -28,7 +28,7 @@
         <a (click)="closeMenus()" routerLink="/resources" class="block py-2 text-gray-600">Resources</a>
         <a (click)="closeMenus()" [routerLink]="['/resources']" fragment="articles" class="block py-2 text-gray-600">Blog</a>
         <a (click)="closeMenus()" routerLink="/contact" class="block py-2 text-gray-600">Contact</a>
-        <div class="pt-4 border-t"><button (click)="openLogin()" class="block mb-2">Login</button><button (click)="openConsultation()" class="bg-primary text-white px-4 py-2 rounded-lg">Talk to an Expert</button></div>
+        <div class="pt-4 border-t"><button (click)="openLogin()" class="block mb-2">Staff Portal</button><button (click)="openConsultation()" class="bg-primary text-white px-4 py-2 rounded-lg">Talk to an Expert</button></div>
       </div>
     }
   </div>

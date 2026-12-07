@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
+import { DatabaseService } from './database.service.js';
 
 export interface AuthorizedUser {
   id: string;
@@ -19,38 +20,58 @@ export interface AdminSessionPrincipal {
   name: string;
 }
 
+interface StaffUserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'author';
+  password_salt: string;
+  password_hash: string;
+  created_at: Date | string;
+}
+
 @Injectable()
 export class AdminAuthService implements OnModuleInit {
   private readonly sessions = new Map<string, { expiresAt: number; principal: AdminSessionPrincipal }>();
-  private readonly users = new Map<string, AuthorizedUser>();
   private readonly sessionLifetimeMs = 8 * 60 * 60 * 1000;
   private readonly directory = process.env.DATA_DIR || join(process.cwd(), 'data');
   private readonly usersFile = join(this.directory, 'authorized-users.json');
 
+  constructor(private readonly database: DatabaseService) {}
+
   async onModuleInit() {
-    await mkdir(this.directory, { recursive: true });
+    const configuredEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const configuredPassword = process.env.ADMIN_PASSWORD;
+    if (configuredEmail && configuredPassword) {
+      await this.saveConfiguredAdmin(configuredEmail, configuredPassword);
+    }
+
     try {
       const saved = JSON.parse(await readFile(this.usersFile, 'utf8')) as { users?: AuthorizedUser[] };
-      for (const user of saved.users ?? []) this.users.set(user.email.toLowerCase(), user);
+      for (const user of saved.users ?? []) {
+        await this.database.query(
+          `INSERT INTO staff_users (id, name, email, role, password_salt, password_hash, created_at)
+           VALUES ($1, $2, $3, 'author', $4, $5, $6)
+           ON CONFLICT (email) DO NOTHING`,
+          [user.id, user.name, user.email.toLowerCase(), user.passwordSalt, user.passwordHash, user.createdAt],
+        );
+      }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
   }
 
-  verifyCredentials(email: string, password: string) {
-    const configuredEmail = process.env.ADMIN_EMAIL;
-    const configuredPassword = process.env.ADMIN_PASSWORD;
+  async verifyCredentials(email: string, password: string) {
     const normalizedEmail = email.trim().toLowerCase();
-    if (configuredEmail && configuredPassword &&
-      this.safeEqual(normalizedEmail, configuredEmail.toLowerCase()) &&
-      this.safeEqual(password, configuredPassword)) {
-      return { email: normalizedEmail, role: 'admin' as const, name: 'Administrator' };
+    const result = await this.database.query<StaffUserRow>(
+      'SELECT id, name, email, role, password_salt, password_hash, created_at FROM staff_users WHERE email = $1',
+      [normalizedEmail],
+    );
+    const user = result.rows[0];
+    if (user && this.verifyPassword(password, user.password_salt, user.password_hash)) {
+      return { email: normalizedEmail, role: user.role, name: user.name };
     }
-    const user = this.users.get(normalizedEmail);
-    if (user && this.verifyPassword(password, user.passwordSalt, user.passwordHash)) {
-      return { email: normalizedEmail, role: 'author' as const, name: user.name };
-    }
-    if (!configuredEmail || !configuredPassword) {
+    if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
       throw new ServiceUnavailableException('Staff sign-in is not configured.');
     }
     return undefined;
@@ -81,35 +102,71 @@ export class AdminAuthService implements OnModuleInit {
     if (token) this.sessions.delete(token);
   }
 
-  listUsers() {
-    return [...this.users.values()].map(({ passwordSalt, passwordHash, ...user }) => user);
+  async listUsers() {
+    const result = await this.database.query<StaffUserRow>(
+      `SELECT id, name, email, role, password_salt, password_hash, created_at
+       FROM staff_users WHERE role = 'author' ORDER BY created_at DESC`,
+    );
+    return result.rows.map((user) => this.publicUser(user));
   }
 
   async createUser(name: string, email: string, password: string) {
     const normalizedEmail = email.trim().toLowerCase();
-    if (this.users.has(normalizedEmail)) throw new BadRequestException('That email is already authorized.');
     const salt = randomBytes(16).toString('hex');
-    const user: AuthorizedUser = {
+    const passwordHash = scryptSync(password, salt, 64).toString('hex');
+    const user = {
       id: randomUUID(),
       name,
       email: normalizedEmail,
-      role: 'author',
-      passwordSalt: salt,
-      passwordHash: scryptSync(password, salt, 64).toString('hex'),
+      role: 'author' as const,
       createdAt: new Date().toISOString(),
     };
-    this.users.set(normalizedEmail, user);
-    await this.saveUsers();
-    const { passwordSalt, passwordHash, ...publicUser } = user;
-    return publicUser;
+    try {
+      await this.database.query(
+        `INSERT INTO staff_users (id, name, email, role, password_salt, password_hash, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [user.id, user.name, user.email, user.role, salt, passwordHash, user.createdAt],
+      );
+    } catch (error) {
+      if ((error as { code?: string }).code === '23505') {
+        throw new BadRequestException('That email is already authorized.');
+      }
+      throw error;
+    }
+    return user;
   }
 
   async removeUser(id: string) {
-    const entry = [...this.users.entries()].find(([, user]) => user.id === id);
-    if (!entry) return false;
-    this.users.delete(entry[0]);
-    await this.saveUsers();
-    return true;
+    const result = await this.database.query(
+      "DELETE FROM staff_users WHERE id = $1 AND role = 'author'",
+      [id],
+    );
+    return result.rowCount !== 0;
+  }
+
+  private async saveConfiguredAdmin(email: string, password: string) {
+    const salt = randomBytes(16).toString('hex');
+    const passwordHash = scryptSync(password, salt, 64).toString('hex');
+    await this.database.query(
+      `INSERT INTO staff_users (id, name, email, role, password_salt, password_hash)
+       VALUES ($1, 'Administrator', $2, 'admin', $3, $4)
+       ON CONFLICT (email) DO UPDATE SET
+         name = 'Administrator',
+         role = 'admin',
+         password_salt = EXCLUDED.password_salt,
+         password_hash = EXCLUDED.password_hash`,
+      [randomUUID(), email, salt, passwordHash],
+    );
+  }
+
+  private publicUser(user: StaffUserRow) {
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: new Date(user.created_at).toISOString(),
+    };
   }
 
   private verifyPassword(password: string, salt: string, configuredHash: string) {
@@ -118,17 +175,4 @@ export class AdminAuthService implements OnModuleInit {
     return candidate.length === configured.length && timingSafeEqual(candidate, configured);
   }
 
-  private async saveUsers() {
-    const snapshot = JSON.stringify({ users: [...this.users.values()] }, null, 2);
-    await mkdir(this.directory, { recursive: true });
-    const tempPath = `${this.usersFile}.${Date.now()}.tmp`;
-    await writeFile(tempPath, snapshot, { encoding: 'utf8', mode: 0o600 });
-    await rename(tempPath, this.usersFile);
-  }
-
-  private safeEqual(candidate: string, configured: string) {
-    const candidateBuffer = Buffer.from(candidate);
-    const configuredBuffer = Buffer.from(configured);
-    return candidateBuffer.length === configuredBuffer.length && timingSafeEqual(candidateBuffer, configuredBuffer);
-  }
 }
