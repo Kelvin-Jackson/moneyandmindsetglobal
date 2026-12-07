@@ -18,21 +18,6 @@
       </div>
     </div>
   </section>
-  <section class="bulletins-section">
-    <div class="container mx-auto px-4">
-      <div class="subpage-section-heading"><span class="section-eyebrow">TODAY'S MONEY NOTES</span><h2>Daily Bulletins</h2></div>
-      @if (bulletinError) { <p class="catalog-notice">{{bulletinError}}</p> }
-      @if (bulletins.length) {
-        <div class="bulletin-grid">
-          @for (bulletin of bulletins; track bulletin.id) {
-            <article class="bulletin-card"><span class="section-eyebrow">{{bulletin.publishedAt.slice(0, 10)}}</span><h3>{{bulletin.title}}</h3><p class="bulletin-summary">{{bulletin.summary}}</p><p class="bulletin-body">{{bulletin.body}}</p></article>
-          }
-        </div>
-      } @else if (!bulletinError) {
-        <p class="catalog-empty">Daily financial updates will appear here soon.</p>
-      }
-    </div>
-  </section>
   <section class="premium-materials-section">
     <div class="container mx-auto px-4">
       <div class="subpage-section-heading"><span class="section-eyebrow">IN-DEPTH LEARNING</span><h2>Premium Financial Materials</h2><p>Practical downloadable guides, available securely after payment.</p></div>

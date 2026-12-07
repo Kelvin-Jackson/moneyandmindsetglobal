@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CurrencyPipe } from '@angular/common';
 import { Subscription, concatMap, filter, interval, take } from 'rxjs';
-import { ApiService, DailyBulletin, PremiumMaterial } from '../../api';
+import { ApiService, PremiumMaterial } from '../../api';
 
 @Component({
   imports: [FormsModule, CurrencyPipe],
@@ -12,7 +12,6 @@ import { ApiService, DailyBulletin, PremiumMaterial } from '../../api';
 })
 export class Resources implements OnInit, OnDestroy {
   email = '';
-  bulletins: DailyBulletin[] = [];
   materials: PremiumMaterial[] = [];
   selectedMaterial: PremiumMaterial | null = null;
   purchase = { email: '', phone: '' };
@@ -20,7 +19,6 @@ export class Resources implements OnInit, OnDestroy {
   downloadToken = '';
   purchaseMessage = '';
   catalogError = '';
-  bulletinError = '';
   calculator = { startingBalance: 10000, monthlyContribution: 5000, annualReturn: 8, years: 10 };
   private polling?: Subscription;
 
@@ -30,10 +28,6 @@ export class Resources implements OnInit, OnDestroy {
     this.api.materials().subscribe({
       next: (response) => this.materials = response.data,
       error: () => this.catalogError = 'Premium materials are temporarily unavailable.'
-    });
-    this.api.bulletins().subscribe({
-      next: (response) => this.bulletins = response.data,
-      error: () => this.bulletinError = 'Daily bulletins are temporarily unavailable.'
     });
   }
 
