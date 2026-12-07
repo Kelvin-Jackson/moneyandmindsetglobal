@@ -1,0 +1,47 @@
+@if (service) {
+  <main class="subpage services-page service-detail-page">
+    <section class="subpage-hero">
+      <div class="page-hero-art" aria-hidden="true"></div>
+      <div class="container mx-auto px-4 subpage-hero-inner">
+        <span class="page-eyebrow"><i [class]="service.icon"></i> OUR SERVICES</span>
+        <h1>{{service.title}}</h1>
+        <p>{{service.description}}</p>
+        <div class="page-hero-tags"><span>Practical guidance</span><span>Clear next steps</span><span>Built around your goals</span></div>
+      </div>
+    </section>
+    <section class="subpage-content">
+      <div class="container mx-auto px-4 service-detail-content">
+        <div class="service-detail-intro">
+          <span class="section-eyebrow">HOW WE CAN HELP</span>
+          <h2>Make your next move<br><em>with more clarity.</em></h2>
+          <p>{{service.detail}}</p>
+        </div>
+        <div class="service-detail-grid">
+          <article class="subpage-card">
+            <span class="subpage-icon"><i class="fas fa-user-check"></i></span>
+            <h3>Who this is for</h3>
+            <p>{{service.audience}}</p>
+          </article>
+          <article class="subpage-card">
+            <span class="subpage-icon"><i class="fas fa-list-check"></i></span>
+            <h3>What we explore</h3>
+            <ul>@for (item of service.items; track item) {<li><i class="fas fa-check"></i>{{item}}</li>}</ul>
+          </article>
+          <article class="subpage-card">
+            <span class="subpage-icon"><i class="fas fa-bullseye"></i></span>
+            <h3>What you can work toward</h3>
+            <ul>@for (outcome of service.outcomes; track outcome) {<li><i class="fas fa-check"></i>{{outcome}}</li>}</ul>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="subpage-cta">
+      <div class="container mx-auto px-4">
+        <span class="section-eyebrow">YOUR NEXT STEP</span>
+        <h2>Let’s talk about {{service.title}}.</h2>
+        <p>Tell us what you’re working toward and we’ll help you consider a practical next step.</p>
+        <a routerLink="/contact" fragment="expert-consultation" class="subpage-primary">Talk to an Expert <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </section>
+  </main>
+}

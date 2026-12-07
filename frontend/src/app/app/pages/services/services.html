@@ -15,9 +15,10 @@
         @for (service of services; track service.title; let index = $index) {
           <article class="subpage-card service-detail-card reveal" [style.animation-delay]="(index * 70) + 'ms'">
             <div class="subpage-card-top"><span class="subpage-icon"><i [class]="service.icon"></i></span><span class="subpage-number">0{{index + 1}}</span></div>
-            <h3>{{service.title}}</h3>
+            <h3><a [routerLink]="['/services', service.slug]">{{service.title}}</a></h3>
             <p>{{service.description}}</p>
             <ul>@for (item of service.items; track item) {<li><i class="fas fa-check"></i>{{item}}</li>}</ul>
+            <a class="service-card-link" [routerLink]="['/services', service.slug]">Explore this service <i class="fas fa-arrow-right"></i></a>
           </article>
         }
       </div>

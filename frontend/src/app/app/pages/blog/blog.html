@@ -1,0 +1,43 @@
+<main class="subpage blog-page">
+  <section class="subpage-hero">
+    <div class="page-hero-art" aria-hidden="true"></div>
+    <div class="container mx-auto px-4 subpage-hero-inner">
+      <span class="page-eyebrow"><i class="fas fa-sparkles"></i> FRESH PERSPECTIVES</span>
+      <h1>Money &amp; Mindset<br><em>Blog</em></h1>
+      <p>Ideas and practical perspectives on personal finance, investing, entrepreneurship, and growth.</p>
+      <div class="page-hero-tags"><span>Investing</span><span>Mindset</span><span>Entrepreneurship</span></div>
+    </div>
+  </section>
+  <section class="articles-section">
+    <div class="container mx-auto px-4">
+      <div class="subpage-section-heading"><span class="section-eyebrow">LATEST INSIGHTS</span><h2>Ideas for your next step.</h2></div>
+      @if (blogError) { <p class="catalog-notice">{{blogError}}</p> }
+      @if (blogPosts.length) {
+        <div class="article-grid published-articles">
+          @for (post of blogPosts; track post.id) {
+            <article class="article-card">
+              <div class="article-art"><i class="fas fa-chart-line"></i><span>{{post.publishedAt.slice(0, 10)}}</span></div>
+              <div class="article-copy"><span class="section-eyebrow">{{post.track}}</span><h3>{{post.title}}</h3><p>{{post.summary}}</p><button class="article-read" (click)="selectedArticle=post">Read full article <i class="fas fa-arrow-right"></i></button></div>
+            </article>
+          }
+        </div>
+      }
+      <div class="article-grid">
+        <article class="article-card"><div class="article-art"><i class="fas fa-chart-line"></i><span>01</span></div><div class="article-copy"><span class="section-eyebrow">INVESTING</span><h3>5 Investment Mistakes Beginners Make</h3><p>Avoid common pitfalls when starting your investment journey.</p><a href="mailto:druscillah.kemunto@yahoo.com?subject=Investment%20articles">Ask us about this topic <i class="fas fa-arrow-right"></i></a></div></article>
+        <article class="article-card"><div class="article-art"><i class="fas fa-brain"></i><span>02</span></div><div class="article-copy"><span class="section-eyebrow">MINDSET</span><h3>Developing a Wealth Mindset</h3><p>Build habits that support thoughtful, sustainable financial progress.</p><a href="mailto:druscillah.kemunto@yahoo.com?subject=Money%20mindset%20articles">Ask us about this topic <i class="fas fa-arrow-right"></i></a></div></article>
+        <article class="article-card"><div class="article-art"><i class="fas fa-rocket"></i><span>03</span></div><div class="article-copy"><span class="section-eyebrow">ENTREPRENEURSHIP</span><h3>Funding Your Business Idea</h3><p>Explore questions to consider when planning how to fund a venture.</p><a href="mailto:druscillah.kemunto@yahoo.com?subject=Business%20articles">Ask us about this topic <i class="fas fa-arrow-right"></i></a></div></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+@if (selectedArticle) {
+  <div class="content-modal-backdrop" (click)="selectedArticle=null">
+    <article class="content-modal article-modal" (click)="$event.stopPropagation()">
+      <button class="content-modal-close" aria-label="Close article" (click)="selectedArticle=null"><i class="fas fa-times"></i></button>
+      <span class="section-eyebrow">{{selectedArticle.track}} · {{selectedArticle.publishedAt.slice(0, 10)}}</span>
+      <h2>{{selectedArticle.title}}</h2><p class="article-summary">{{selectedArticle.summary}}</p>
+      <div class="article-body">{{selectedArticle.body}}</div>
+    </article>
+  </div>
+}

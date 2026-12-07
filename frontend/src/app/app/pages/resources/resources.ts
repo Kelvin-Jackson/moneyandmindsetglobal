@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CurrencyPipe } from '@angular/common';
 import { Subscription, concatMap, filter, interval, take } from 'rxjs';
-import { ApiService, BlogPost, DailyBulletin, PremiumMaterial } from '../../api';
+import { ApiService, DailyBulletin, PremiumMaterial } from '../../api';
 
 @Component({
   imports: [FormsModule, CurrencyPipe],
@@ -12,10 +12,8 @@ import { ApiService, BlogPost, DailyBulletin, PremiumMaterial } from '../../api'
 })
 export class Resources implements OnInit, OnDestroy {
   email = '';
-  blogPosts: BlogPost[] = [];
   bulletins: DailyBulletin[] = [];
   materials: PremiumMaterial[] = [];
-  selectedArticle: BlogPost | null = null;
   selectedMaterial: PremiumMaterial | null = null;
   purchase = { email: '', phone: '' };
   purchaseId = '';
@@ -29,10 +27,6 @@ export class Resources implements OnInit, OnDestroy {
   constructor(public api: ApiService) {}
 
   ngOnInit() {
-    this.api.blogPosts().subscribe({
-      next: (response) => this.blogPosts = response.data,
-      error: () => this.catalogError = 'Daily articles are temporarily unavailable.'
-    });
     this.api.materials().subscribe({
       next: (response) => this.materials = response.data,
       error: () => this.catalogError = 'Premium materials are temporarily unavailable.'
