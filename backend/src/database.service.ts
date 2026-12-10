@@ -9,8 +9,15 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     database: process.env.PGDATABASE ?? process.env.POSTGRES_DB ?? 'moneyandmindset',
     user: process.env.PGUSER ?? process.env.POSTGRES_USER ?? 'moneyandmindset',
     password: process.env.PGPASSWORD ?? process.env.POSTGRES_PASSWORD,
+    ssl: process.env.PGSSL === 'require' ? { rejectUnauthorized: false } : undefined,
     connectionTimeoutMillis: 10_000,
   });
+
+  constructor() {
+    this.pool.on('error', (error) => {
+      console.error('Idle database client error:', error.message);
+    });
+  }
 
   async onModuleInit() {
     await this.pool.query(`

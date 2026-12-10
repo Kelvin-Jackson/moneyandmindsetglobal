@@ -24,8 +24,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import type { Request, Response } from 'express';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
-import { extname, join } from 'node:path';
+import { extname } from 'node:path';
+import { DatabaseService } from './database.service.js';
 import { AdminAuthGuard, getAdminSession } from './admin-auth.guard.js';
 import { AdminAuthService } from './admin-auth.service.js';
 import { AppService } from './app.service.js';
@@ -48,7 +48,6 @@ const pdfUpload = FileInterceptor('file', {
 @Controller()
 export class AppController implements OnModuleInit {
   private readonly logger = new Logger(AppController.name);
-  private readonly uploadDirectory = join(process.env.DATA_DIR || join(process.cwd(), 'data'), 'uploads');
 
   constructor(
     private readonly appService: AppService,
@@ -56,10 +55,17 @@ export class AppController implements OnModuleInit {
     private readonly auth: AdminAuthService,
     private readonly mpesa: MpesaService,
     private readonly marketData: MarketDataService,
+    private readonly database: DatabaseService,
   ) { }
 
   async onModuleInit() {
-    await mkdir(this.uploadDirectory, { recursive: true });
+    await this.database.query(`
+      CREATE TABLE IF NOT EXISTS material_files (
+        material_id UUID PRIMARY KEY,
+        content BYTEA NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `);
   }
 
   @Get()
@@ -289,8 +295,7 @@ export class AppController implements OnModuleInit {
 
     const id = randomUUID();
     const fileName = `${id}.pdf`;
-    const filePath = join(this.uploadDirectory, fileName);
-    await writeFile(filePath, file.buffer, { flag: 'wx', mode: 0o600 });
+    await this.database.query('INSERT INTO material_files (material_id, content) VALUES ($1, $2)', [id, file.buffer]);
     const material: PremiumMaterial = {
       id, title, description, track, priceKes, fileName, createdAt: new Date().toISOString(),
     };
@@ -299,7 +304,7 @@ export class AppController implements OnModuleInit {
       await this.content.save();
     } catch (error) {
       this.content.data.materials = this.content.data.materials.filter((entry) => entry.id !== id);
-      await unlink(filePath);
+      await this.database.query('DELETE FROM material_files WHERE material_id = $1', [id]);
       throw error;
     }
     return { success: true, data: this.publicMaterial(material) };
@@ -315,9 +320,7 @@ export class AppController implements OnModuleInit {
       purchase.status = 'failed';
     }
     await this.content.save();
-    await unlink(join(this.uploadDirectory, material.fileName)).catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== 'ENOENT') throw error;
-    });
+    await this.database.query('DELETE FROM material_files WHERE material_id = $1', [id]);
     return { success: true };
   }
 
@@ -419,7 +422,12 @@ export class AppController implements OnModuleInit {
     if (!purchase) throw new UnauthorizedException('A completed purchase is required to access this PDF.');
     const material = this.content.data.materials.find((entry) => entry.id === id);
     if (!material) throw new NotFoundException('Material not found.');
-    const bytes = await readFile(join(this.uploadDirectory, material.fileName));
+    const stored = await this.database.query<{ content: Buffer }>(
+      'SELECT content FROM material_files WHERE material_id = $1',
+      [id],
+    );
+    const bytes = stored.rows[0]?.content;
+    if (!bytes) throw new NotFoundException('The PDF file is missing. Please upload it again.');
     const inline = disposition === 'inline';
     const safeTitle = material.title.replace(/[^a-zA-Z0-9 _-]/g, '').trim() || 'financial-material';
     response.setHeader('Content-Type', 'application/pdf');

@@ -1,6 +1,5 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { DatabaseService } from './database.service.js';
 
 export interface PremiumMaterial {
   id: string;
@@ -74,34 +73,40 @@ interface ContentData {
 @Injectable()
 export class ContentStoreService implements OnModuleInit {
   private readonly logger = new Logger(ContentStoreService.name);
-  private readonly directory = process.env.DATA_DIR || join(process.cwd(), 'data');
-  private readonly filePath = join(this.directory, 'site-content.json');
   private writeQueue: Promise<void> = Promise.resolve();
   readonly data: ContentData = { materials: [], posts: [], bulletins: [], purchases: [], portfolio: [] };
 
+  constructor(private readonly database: DatabaseService) {}
+
   async onModuleInit() {
-    await mkdir(this.directory, { recursive: true });
-    try {
-      const saved = JSON.parse(await readFile(this.filePath, 'utf8')) as Partial<ContentData>;
-      this.data.materials = saved.materials ?? [];
-      this.data.posts = saved.posts ?? [];
-      this.data.bulletins = saved.bulletins ?? [];
-      this.data.purchases = saved.purchases ?? [];
-      this.data.portfolio = saved.portfolio ?? [];
-      this.data.mpesaSettings = saved.mpesaSettings;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
-      this.logger.error('Could not load persisted content.', error);
-      throw error;
-    }
+    await this.database.query(`
+      CREATE TABLE IF NOT EXISTS site_content (
+        id SMALLINT PRIMARY KEY CHECK (id = 1),
+        data JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `);
+    const result = await this.database.query<{ data: Partial<ContentData> }>(
+      'SELECT data FROM site_content WHERE id = 1',
+    );
+    const saved = result.rows[0]?.data;
+    if (!saved) return;
+    this.data.materials = saved.materials ?? [];
+    this.data.posts = saved.posts ?? [];
+    this.data.bulletins = saved.bulletins ?? [];
+    this.data.purchases = saved.purchases ?? [];
+    this.data.portfolio = saved.portfolio ?? [];
+    this.data.mpesaSettings = saved.mpesaSettings;
   }
 
   async save() {
-    const snapshot = JSON.stringify(this.data, null, 2);
+    const snapshot = JSON.stringify(this.data);
     const write = this.writeQueue.then(async () => {
-      const tempPath = `${this.filePath}.${Date.now()}.tmp`;
-      await writeFile(tempPath, snapshot, { encoding: 'utf8', mode: 0o600 });
-      await rename(tempPath, this.filePath);
+      await this.database.query(
+        `INSERT INTO site_content (id, data, updated_at) VALUES (1, $1::jsonb, now())
+         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+        [snapshot],
+      );
     });
     this.writeQueue = write.catch((error: unknown) => {
       this.logger.error('Could not persist content.', error);
